@@ -152,36 +152,7 @@ A felhasználó ezeket a funkciókat éri el a felületen:
 
 A funkciókat és a szereplőket az alábbi use-case diagram foglalja össze. A Vendég csak regisztrálni és bejelentkezni tud, a többi funkciót a bejelentkezett Felhasználó éri el.
 
-```mermaid
-flowchart LR
-    guest(["Vendég"])
-    user(["Felhasználó"])
-
-    subgraph system["Online sakkplatform"]
-        register("Regisztráció")
-        login("Bejelentkezés")
-        logout("Kijelentkezés")
-        live("Élő játszma egy másik<br/>felhasználó ellen")
-        bot("Játszma a gépi<br/>ellenfél ellen")
-        move("Lépés")
-        resign("Feladás")
-        history("Korábbi játszmák<br/>listázása")
-        replay("Játszma<br/>visszajátszása")
-    end
-
-    guest --- register
-    guest --- login
-    user --- logout
-    user --- live
-    user --- bot
-    user --- history
-
-    live -.->|"«include»"| move
-    bot -.->|"«include»"| move
-    resign -.->|"«extend»"| live
-    resign -.->|"«extend»"| bot
-    replay -.->|"«extend»"| history
-```
+![A rendszer use-case diagramja](images/use-case.svg)
 
 *A rendszer use-case diagramja*
 
@@ -2054,7 +2025,7 @@ A mikroszolgáltatások miatt a feladatokat könnyű volt szétosztani, mert min
 
 Egy monolitikus alkalmazáshoz képest a mikroszolgáltatás architektúra több fejlesztési erőfeszítést is igényelt, külön kellett gondoskodni az API gatewayről, az üzenetközvetítőről, a hitelesítésről és több adattárolóról. Egy ilyen rendszer tervezése és elkészítése, továbbá a valós idejű és elosztott működés implementálása is értékes tapasztalat volt.
 
-Az elkészült rendszer alapja könnyen bővíthető. A következő fejezetben leírt Élő-pontszámot például egy új szolgáltatás számolhatná a befejezett játszmák eseményeiből, a game-service módosítása nélkül.
+A tervezéskor az is célunk volt, hogy az elkészült rendszer könnyen bővíthető legyen. Ez szintén teljesül, így a jövő beli lehetséges fejlesztéseket könnyen, egy új szolgáltatás készítésével tudom az alklalmazáshoz adni, ami nem igényel különösebb módosításokat a kész komponenseken.
 
 <div style="page-break-after: always;"></div>
 
