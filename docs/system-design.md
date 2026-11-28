@@ -1,32 +1,20 @@
-<br><br><br>
+<!-- Címlap - anna -->
 
-<p align="center">
-  <img src="logo.png" alt="Chess7ed logó" width="240">
-</p>
-
-<br>
-
-<h1 align="center">Rendszerterv</h1>
-
-<br><br>
-
-<p align="center">
-  Chess7ed
-  <br><br>
-  <em>Online sakkplatform fejlesztése</em>
-  <br><br>
-  <em>Szoftverarchitektúrák tárgy házi feladat</em>
-</p>
-
-<br><br><br>
-
-<p align="right">
-  Készítették:<br>
-  Borsik Balázs<br>
-  Fehér Anna<br>
-  Sipos Bence<br>
-  Személyi Balázs András
-</p>
+<div style="text-align: center; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; color: #1f2a1d; padding-top: 90px;">
+  <img src="images/logo.png" alt="Chess7ed logó" width="200" style="border-radius: 24px;">
+  <div style="margin-top: 36px; font-size: 22px; letter-spacing: 1px; color: #356b2c; font-weight: 600;">Chess7ed</div>
+  <div style="margin-top: 10px; font-size: 52px; font-weight: 700; line-height: 1.1; color: #1f3d1b;">Rendszerterv</div>
+  <div style="width: 90px; height: 4px; background: #356b2c; margin: 28px auto; border-radius: 2px;"></div>
+  <div style="font-size: 20px; color: #3d4a3a;">Online sakkplatform fejlesztése</div>
+  <div style="margin-top: 8px; font-size: 16px; font-style: italic; color: #5c6b58;">Szoftverarchitektúrák tárgy, házi feladat</div>
+  <div style="margin-top: 220px; font-size: 15px; font-style: italic; color: #5c6b58;">Készítették</div>
+  <div style="margin-top: 12px; font-size: 16px; line-height: 1.8;">
+    Borsik Balázs<br>
+    Fehér Anna<br>
+    Sipos Bence<br>
+    Személyi Balázs András
+  </div>
+</div>
 
 <div style="page-break-after: always;"></div>
 
@@ -73,6 +61,13 @@
     - [2.8.2 Entitások](#282-entitások)
     - [2.8.3 A futó játszmák adatmodellje (Redis)](#283-a-futó-játszmák-adatmodellje-redis)
   - [2.9 GUI-terv](#29-gui-terv)
+    - [2.9.1 Navigáció és átirányítások](#291-navigáció-és-átirányítások)
+    - [2.9.2 Bejelentkezés és regisztráció](#292-bejelentkezés-és-regisztráció)
+    - [2.9.3 Lobby](#293-lobby)
+    - [2.9.4 Játszma](#294-játszma)
+    - [2.9.5 Játszmaelőzmények](#295-játszmaelőzmények)
+    - [2.9.6 Visszajátszás](#296-visszajátszás)
+    - [2.9.7 Témák](#297-témák)
   - [2.10 Hibakezelés és hibatűrés](#210-hibakezelés-és-hibatűrés)
     - [2.10.1 Klienskapcsolat megszakadása és oldal-újratöltés](#2101-klienskapcsolat-megszakadása-és-oldal-újratöltés)
     - [2.10.2 Párhuzamos munkamenetek (több böngészőfül)](#2102-párhuzamos-munkamenetek-több-böngészőfül)
@@ -101,7 +96,7 @@
 - [6. Továbbfejlesztési lehetőségek](#6-továbbfejlesztési-lehetőségek)
 - [7. Hivatkozások](#7-hivatkozások)
 
----
+<div style="page-break-after: always;"></div>
 
 ## 1. A rendszer célja és funkciói
 
@@ -190,7 +185,7 @@ flowchart LR
 
 *A rendszer use-case diagramja*
 
----
+<div style="page-break-after: always;"></div>
 
 ## 2. Megvalósítás
 
@@ -1659,17 +1654,114 @@ A `game-service`-ben a `RedisService` adathozzáférési rétege a következő k
 
 ### 2.9 GUI-terv
 
-> **Felelős:** frontend
+A felület hat oldalból áll, a feliratai angolok.
 
-> Kifejtendő: az oldalak listája útvonallal és jogosultsággal, mindegyikhez képernyőkép vagy drótváz és rövid leírás:
->
-> - `/login` – Bejelentkezés
-> - `/register` – Regisztráció
-> - `/` – Lobby (játszma indítása: párosítás vagy AI)
-> - `/game` – Játszma (tábla, sakkóra, ellenfél, eredmény)
-> - `/history` – Játszmaelőzmények (lapozható lista)
-> - `/history/:gameId` – Visszajátszás (lépésenkénti léptetés, lépéslista)
-> - Navigáció az oldalak között (ábra), átirányítási szabályok (vendég / bejelentkezett)
+| Útvonal | Oldal | Ki nyithatja meg |
+|---|---|---|
+| `/login` | Bejelentkezés | vendég |
+| `/register` | Regisztráció | vendég |
+| `/` | Lobby | bejelentkezett felhasználó |
+| `/game` | Játszma | bejelentkezett felhasználó |
+| `/history` | Játszmaelőzmények | bejelentkezett felhasználó |
+| `/history/:gameId` | Visszajátszás | bejelentkezett felhasználó |
+
+Minden oldal fejlécében a logó áll, bejelentkezés után pedig a Lobby és a History menüpont, a felhasználó neve és a kijelentkezés gombja is.
+
+#### 2.9.1 Navigáció és átirányítások
+
+- Vendéget a bejelentkezett felhasználóknak szóló oldalak a bejelentkezésre irányítják át, bejelentkezett felhasználót a bejelentkezés és a regisztráció a lobbyba.
+- Futó játszma esetén a lobby a játszma oldalára irányít át, futó játszma nélkül a játszma oldala a lobbyba.
+- Ismeretlen útvonalon egy „Page not found” oldal jelenik meg.
+
+```mermaid
+flowchart LR
+    subgraph guest["Vendég"]
+        login["/login<br/>Bejelentkezés"]
+        register["/register<br/>Regisztráció"]
+    end
+
+    subgraph user["Bejelentkezett felhasználó"]
+        lobby["/<br/>Lobby"]
+        game["/game<br/>Játszma"]
+        history["/history<br/>Játszmaelőzmények"]
+        replay["/history/:gameId<br/>Visszajátszás"]
+    end
+
+    login <-->|"link"| register
+    login -->|"sikeres bejelentkezés"| lobby
+    register -->|"sikeres regisztráció"| lobby
+    lobby -->|"a játszma elindul"| game
+    game -->|"Replay the game"| replay
+    game -->|"Back to lobby"| lobby
+    lobby -->|"All games"| history
+    lobby -->|"egy legutóbbi játszma"| replay
+    history -->|"egy játszma a listában"| replay
+    replay -->|"All games"| history
+    replay -->|"Back to lobby"| lobby
+    user -->|"Sign out"| login
+```
+
+*Navigáció az oldalak között. A fejléc menüpontjai minden bejelentkezett oldalról elérhetők, ezeket az ábra nem mutatja.*
+
+#### 2.9.2 Bejelentkezés és regisztráció
+
+![A regisztráció oldala](images/gui/register.png)
+
+*A regisztráció oldala*
+
+![A bejelentkezés oldala](images/gui/signin.png)
+
+*A bejelentkezés oldala*
+
+A regisztrációs mezők alatt gépelés közben megjelennek a szabályok, és a felület jelzi, melyik teljesül. A felhasználónév 3–20 karakter, csak angol betű, számjegy, aláhúzás és kötőjel, a jelszó 8–128 karakter. A szerver hibái, például egy foglalt felhasználónév, a mező alatt jelennek meg. A sikeres regisztráció be is jelentkeztet. A bal oldali tábla díszítés, egy véletlenszerű ismert megnyitást mutat.
+
+#### 2.9.3 Lobby
+
+![A lobby](images/gui/lobby.png)
+
+*A lobby*
+
+A címkék a játszmák szabályait foglalják össze. A „Find an opponent” gomb a várósorba tesz, ahonnan a „Stop searching” gombbal lehet kilépni, a „Start the game” gomb a gépi ellenfél elleni játszmát indítja. A kártyák alatt a három legutóbbi játszma látható. A bal oldali táblán egy híres megnyitás látható a nevével, amelyet a felület minden látogatáskor véletlenszerűen választ.
+
+#### 2.9.4 Játszma
+
+![Játszma a gépi ellenfél ellen](images/gui/gameai.png)
+
+*Játszma a gépi ellenfél ellen*
+
+![Élő játszma egy másik felhasználó ellen](images/gui/game.png)
+
+*Élő játszma egy másik felhasználó ellen*
+
+A tábla mindig a felhasználó színe felől látszik. Lépni kattintással vagy a bábu áthúzásábal lehet. Gyalogátváltoztatáskor egy felugró ablakban kell kiválasztani a bábut. A jobb oldali kártyák a két játékost mutatják a színükkel és az órájukkal, a gépi ellenfélnél „No clock” felirattal. A „Resign” gombal megerősítés után feladható a játszma. A játszma végén egy eredménykártya jelenik meg, ahonnan a visszajátszásra vagy a lobbyba lehet lépni. Megszakadt kapcsolatnál figyelmeztető sáv jelenik meg.
+
+![A gyalogátváltoztatás ablaka](images/gui/promotion.png)
+
+*A gyalogátváltoztatás ablaka*
+
+#### 2.9.5 Játszmaelőzmények
+
+![A játszmaelőzmények](images/gui/history.png)
+
+*A játszmaelőzmények listája*
+
+A lista oldalanként 20 játszmát mutat időben visszamenőleg. Játszmánként látható az ellnfél, a játszma dátuma, eredménye és a játékos színe. Egy játszmára kattintva a annak visszajátszása nyílik meg.
+
+#### 2.9.6 Visszajátszás
+
+![Egy játszma visszajátszása](images/gui/replay.png)
+
+*Egy befejezett játszma visszajátszása*
+
+A lépéslistában egy lépésre kattintva a tábla az azutáni állást mutatja. A lépések között a gombokkal és a nyíl billentyűkkel is lehet lépkedni.
+
+#### 2.9.7 Témák
+
+![A barna téma](images/gui/theme.png)
+
+*A lobby a barna témával*
+
+A jobb alsó sarokban lévő kapcsolóval a zöld és a barna téma között lehet váltani. A böngésző megjegyzi a választást.
 
 ### 2.10 Hibakezelés és hibatűrés
 
@@ -1795,7 +1887,7 @@ A kézi és böngészőautomatizálási tesztek eredményét, a tesztelt verzió
 
 **A tesztfuttatás fő parancsai:** frontend: `npm test`; game-service: `npm test`; engine-service: `python -m pytest tests -q`; platform-service: `dotnet test`. A game-service Redis-tesztjei, valamint a platform-service integrációs tesztjei Docker-környezetet igényelnek.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 3. Telepítési leírás
 
@@ -1895,7 +1987,7 @@ Az éles környezet egyetlen Azure virtuális gépen fut.
 - **Belépési pont:**  
   A hálózati biztonsági csoportban (NSG) a külvilág felé kizárólag az adminisztrációs SSH (port 22) és a HTTPS (port 443) engedélyezett. A 443-as porton az Envoy fogadja a HTTPS- és WSS-forgalmat, így kívülről csak a gatewayen keresztül érhető el a rendszer.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 4. A program készítése során felhasznált eszközök
 
@@ -1950,16 +2042,21 @@ Az éles környezet egyetlen Azure virtuális gépen fut.
 - **Microsoft Azure** \
   Felhasználás: az éles környezet virtuális gépének és hálózatának futtatása.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 5. Összefoglalás
 
-> **Felelős:** közös
+A feladatkiírás minden alapfunkcióját megvalósítottuk, vagyis a felhasználók kezelését, az élő játszmát két játékos között a szabályok betartatásával, a korábbi játszmák visszajátszását és a gépi ellenfelet. Az extra funkciók közül a sáncolás, a gyalogátváltoztatás és a sakkóra készült el.
 
-> Kifejtendő: 1–2 bekezdés: mit valósítottunk meg a specifikációból, mely alap- és extra funkciók készültek el,
-> milyen tapasztalatokat szereztünk az architektúrával (mikroszolgáltatások, szerződésalapú fejlesztés).
+Mindannyiunknak ez volt az első projektje mikroszolgáltatás-architektúrával. A legnehezebb az eleje volt, amikor a nulláról kellett elindulni, és össze kellett gyűjteni a szükséges technológiákat, megtervezni az architektúrát. Miután ezeket eldöntöttük, a fejlesztés már jóval könnyebben haladt.
 
----
+A mikroszolgáltatások miatt a feladatokat könnyű volt szétosztani, mert mindenki a saját, általa választott szolgáltatásán dolgozhatott. A szolgáltatások közötti szerződéseket még a fejlesztés előtt megírtuk, ami jelentősen megkönnyítette a párhuzamos munkát. Az alapos tervezés, annak dokumentációja és a szerződések elkészítése kifizetődőnek bizonyult, mert az alkalmazás már az első összeállításkor is gördülékenyen működött. Docker Compose-zal bárki egyetlen paranccsal elindíthatta a teljes rendszert. 
+
+Egy monolitikus alkalmazáshoz képest a mikroszolgáltatás architektúra több fejlesztési erőfeszítést is igényelt, külön kellett gondoskodni az API gatewayről, az üzenetközvetítőről, a hitelesítésről és több adattárolóról. Egy ilyen rendszer tervezése és elkészítése, továbbá a valós idejű és elosztott működés implementálása is értékes tapasztalat volt.
+
+Az elkészült rendszer alapja könnyen bővíthető. A következő fejezetben leírt Élő-pontszámot például egy új szolgáltatás számolhatná a befejezett játszmák eseményeiből, a game-service módosítása nélkül.
+
+<div style="page-break-after: always;"></div>
 
 ## 6. Továbbfejlesztési lehetőségek
 
@@ -1973,7 +2070,7 @@ Az éles környezet egyetlen Azure virtuális gépen fut.
 
 A bővítéseket segíti, hogy a szerződések kompatibilisen bővíthetők, a befejezett játszmák eseményére új fogyasztó építhető, a szolgáltatások pedig egymástól függetlenül fejleszthetők.
 
----
+<div style="page-break-after: always;"></div>
 
 ## 7. Hivatkozások
 
