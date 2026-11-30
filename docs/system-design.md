@@ -1,5 +1,3 @@
-<!-- Címlap - anna -->
-
 <div style="text-align: center; font-family: 'Segoe UI', Helvetica, Arial, sans-serif; color: #1f2a1d; padding-top: 90px;">
   <img src="images/logo.png" alt="Chess7ed logó" width="200" style="border-radius: 24px;">
   <div style="margin-top: 36px; font-size: 22px; letter-spacing: 1px; color: #356b2c; font-weight: 600;">Chess7ed</div>
@@ -22,9 +20,10 @@
 
 ## Tartalom
 
-- [1. A rendszer célja és funkciói](#1-a-rendszer-célja-és-funkciói)
+- [1. A rendszer célja, funkciói és környezete](#1-a-rendszer-célja-funkciói-és-környezete)
   - [1.1 Feladatkiírás](#11-feladatkiírás)
   - [1.2 A rendszer által biztosítandó funkciók](#12-a-rendszer-által-biztosítandó-funkciók)
+  - [1.3 A program környezete](#13-a-program-környezete)
 - [2. Megvalósítás](#2-megvalósítás)
   - [2.1 Architektúra](#21-architektúra)
   - [2.2 Komponensek](#22-komponensek)
@@ -42,55 +41,52 @@
     - [2.3.3 A game-service Socket.IO-eseményei](#233-a-game-service-socketio-eseményei)
     - [2.3.4 Az engine-service HTTP API-ja](#234-az-engine-service-http-api-ja)
     - [2.3.5 A befejezett játszma eseménye](#235-a-befejezett-játszma-eseménye)
-  - [2.4 Telepítési diagram](#24-telepítési-diagram)
-    - [2.4.1 Helyi futtatás (Docker Compose)](#241-helyi-futtatás-docker-compose)
-    - [2.4.2 Éles környezet (Azure)](#242-éles-környezet-azure)
-  - [2.5 Hitelesítés és biztonság](#25-hitelesítés-és-biztonság)
-    - [2.5.1 Bejelentkezés és tokenek](#251-bejelentkezés-és-tokenek)
-    - [2.5.2 Jelszavak, jogosultságok és bemenetek](#252-jelszavak-jogosultságok-és-bemenetek)
-    - [2.5.3 Hálózati és kérésbiztonság](#253-hálózati-és-kérésbiztonság)
-  - [2.6 Fő folyamatok](#26-fő-folyamatok)
-    - [2.6.1 Bejelentkezés és hitelesített kérés](#261-bejelentkezés-és-hitelesített-kérés)
-    - [2.6.2 Párosítás és élő játszma két játékos között](#262-párosítás-és-élő-játszma-két-játékos-között)
-    - [2.6.3 Játszma a gépi ellenfél ellen](#263-játszma-a-gépi-ellenfél-ellen)
-    - [2.6.4 A befejezett játszma átadása és mentése](#264-a-befejezett-játszma-átadása-és-mentése)
-    - [2.6.5 Játszmaelőzmények és visszajátszás](#265-játszmaelőzmények-és-visszajátszás)
-  - [2.7 A játszma állapotai](#27-a-játszma-állapotai)
-  - [2.8 Adat- és adatbázisterv](#28-adat--és-adatbázisterv)
-    - [2.8.1 Az adatbázis entitás-relációs diagramja](#281-az-adatbázis-entitás-relációs-diagramja)
-    - [2.8.2 Entitások](#282-entitások)
-    - [2.8.3 A futó játszmák adatmodellje (Redis)](#283-a-futó-játszmák-adatmodellje-redis)
-  - [2.9 GUI-terv](#29-gui-terv)
-    - [2.9.1 Navigáció és átirányítások](#291-navigáció-és-átirányítások)
-    - [2.9.2 Bejelentkezés és regisztráció](#292-bejelentkezés-és-regisztráció)
-    - [2.9.3 Lobby](#293-lobby)
-    - [2.9.4 Játszma](#294-játszma)
-    - [2.9.5 Játszmaelőzmények](#295-játszmaelőzmények)
-    - [2.9.6 Visszajátszás](#296-visszajátszás)
-    - [2.9.7 Témák](#297-témák)
+  - [2.4 Fő folyamatok](#24-fő-folyamatok)
+    - [2.4.1 Bejelentkezés és hitelesített kérés](#241-bejelentkezés-és-hitelesített-kérés)
+    - [2.4.2 Párosítás és élő játszma két játékos között](#242-párosítás-és-élő-játszma-két-játékos-között)
+    - [2.4.3 Játszma a gépi ellenfél ellen](#243-játszma-a-gépi-ellenfél-ellen)
+    - [2.4.4 A befejezett játszma átadása és mentése](#244-a-befejezett-játszma-átadása-és-mentése)
+    - [2.4.5 Játszmaelőzmények és visszajátszás](#245-játszmaelőzmények-és-visszajátszás)
+  - [2.5 Az élő játszma állapotai és szabályai](#25-az-élő-játszma-állapotai-és-szabályai)
+  - [2.6 Adat- és adatbázisterv](#26-adat--és-adatbázisterv)
+    - [2.6.1 Az EF Core leképzései](#261-az-ef-core-leképzései)
+    - [2.6.2 Az adatbázis entitás-relációs diagramja](#262-az-adatbázis-entitás-relációs-diagramja)
+    - [2.6.3 A program objektummodellje](#263-a-program-objektummodellje)
+    - [2.6.4 Entitások](#264-entitások)
+    - [2.6.5 A futó játszmák adatmodellje (Redis)](#265-a-futó-játszmák-adatmodellje-redis)
+  - [2.7 GUI-terv](#27-gui-terv)
+    - [2.7.1 Navigáció és átirányítások](#271-navigáció-és-átirányítások)
+    - [2.7.2 Bejelentkezés és regisztráció](#272-bejelentkezés-és-regisztráció)
+    - [2.7.3 Lobby](#273-lobby)
+    - [2.7.4 Játszma](#274-játszma)
+    - [2.7.5 Játszmaelőzmények](#275-játszmaelőzmények)
+    - [2.7.6 Visszajátszás](#276-visszajátszás)
+    - [2.7.7 Témák](#277-témák)
+  - [2.8 Telepítési diagram](#28-telepítési-diagram)
+    - [2.8.1 Helyi futtatás (Docker Compose)](#281-helyi-futtatás-docker-compose)
+    - [2.8.2 Éles környezet (Azure)](#282-éles-környezet-azure)
+  - [2.9 Hitelesítés és biztonság](#29-hitelesítés-és-biztonság)
+    - [2.9.1 Bejelentkezés és tokenek](#291-bejelentkezés-és-tokenek)
+    - [2.9.2 Jelszavak, jogosultságok és bemenetek](#292-jelszavak-jogosultságok-és-bemenetek)
   - [2.10 Hibakezelés és hibatűrés](#210-hibakezelés-és-hibatűrés)
-    - [2.10.1 Klienskapcsolat megszakadása és oldal-újratöltés](#2101-klienskapcsolat-megszakadása-és-oldal-újratöltés)
-    - [2.10.2 Párhuzamos munkamenetek (több böngészőfül)](#2102-párhuzamos-munkamenetek-több-böngészőfül)
-    - [2.10.3 Sakkmotor lassulása vagy hibája (AI játszma)](#2103-sakkmotor-lassulása-vagy-hibája-ai-játszma)
-    - [2.10.4 RabbitMQ vagy platform-service elérhetetlensége parti végén](#2104-rabbitmq-vagy-platform-service-elérhetetlensége-parti-végén)
-    - [2.10.5 game-service vagy Redis újraindulása](#2105-game-service-vagy-redis-újraindulása)
-    - [2.10.6 Lejárt access token kezelése mérkőzés alatt](#2106-lejárt-access-token-kezelése-mérkőzés-alatt)
-    - [2.10.7 Egységes hibakezelési formátum](#2107-egységes-hibakezelési-formátum)
+    - [2.10.1 Megszakadt kapcsolat és oldal-újratöltés](#2101-megszakadt-kapcsolat-és-oldal-újratöltés)
+    - [2.10.2 A sakkmotor lassulása vagy hibája](#2102-a-sakkmotor-lassulása-vagy-hibája)
+    - [2.10.3 A befejezett játszma átadásának hibái](#2103-a-befejezett-játszma-átadásának-hibái)
+    - [2.10.4 A game-service vagy a Redis újraindulása](#2104-a-game-service-vagy-a-redis-újraindulása)
+    - [2.10.5 Elutasított események a kliensen](#2105-elutasított-események-a-kliensen)
   - [2.11 Skálázhatóság](#211-skálázhatóság)
-    - [2.11.1 Szolgáltatások horizontális skálázhatósága](#2111-szolgáltatások-horizontális-skálázhatósága)
+    - [2.11.1 A szolgáltatások horizontális skálázhatósága](#2111-a-szolgáltatások-horizontális-skálázhatósága)
     - [2.11.2 Szűk keresztmetszetek és kezelésük](#2112-szűk-keresztmetszetek-és-kezelésük)
     - [2.11.3 Kapacitástervezés a követelményspecifikációhoz](#2113-kapacitástervezés-a-követelményspecifikációhoz)
     - [2.11.4 Skálázás az éles felhőkörnyezetben](#2114-skálázás-az-éles-felhőkörnyezetben)
   - [2.12 A nem funkcionális követelmények teljesítése](#212-a-nem-funkcionális-követelmények-teljesítése)
   - [2.13 Tesztelés](#213-tesztelés)
     - [2.13.1 Webes kliens (frontend)](#2131-webes-kliens-frontend)
-    - [2.13.2 Platform-service](#2132-platform-service)
-    - [2.13.3 Game-service](#2133-game-service)
-    - [2.13.4 Engine-service](#2134-engine-service)
-    - [2.13.5 Teljes rendszer és manuális tesztelés](#2135-teljes-rendszer-és-manuális-tesztelés)
+    - [2.13.2 platform-service](#2132-platform-service)
+    - [2.13.3 game-service](#2133-game-service)
+    - [2.13.4 engine-service](#2134-engine-service)
+    - [2.13.5 Teljes rendszer és kézi tesztelés](#2135-teljes-rendszer-és-kézi-tesztelés)
 - [3. Telepítési leírás](#3-telepítési-leírás)
-  - [3.1 Helyi futtatás](#31-helyi-futtatás)
-  - [3.2 Telepítés Azure-ba](#32-telepítés-azure-ba)
 - [4. A program készítése során felhasznált eszközök](#4-a-program-készítése-során-felhasznált-eszközök)
 - [5. Összefoglalás](#5-összefoglalás)
 - [6. Továbbfejlesztési lehetőségek](#6-továbbfejlesztési-lehetőségek)
@@ -98,7 +94,7 @@
 
 <div style="page-break-after: always;"></div>
 
-## 1. A rendszer célja és funkciói
+## 1. A rendszer célja, funkciói és környezete
 
 ### 1.1 Feladatkiírás
 
@@ -123,32 +119,34 @@ online lejátszását.
 
 ### 1.2 A rendszer által biztosítandó funkciók
 
-A rendszer célja, hogy a felhasználók böngészőből, valós időben játszhassanak sakkjátszmákat egy másik
-felhasználó vagy a gépi ellenfél ellen, és később visszanézhessék a lejátszott játszmáikat. A feladatkiírás extra funkciói közül a sáncolást és a gyalogátváltoztatást, továbbá a sakkórát valósítottuk meg.
+A rendszer célja, hogy a felhasználók böngészőből, valós időben játszhassanak sakkjátszmákat egy másik felhasználó vagy a gépi ellenfél ellen, és később visszanézhessék a lejátszott játszmáikat. A feladatkiírás extra funkciói közül a sáncolást és a gyalogátváltoztatást valósítottuk meg, a követelményspecifikáció extra funkciói közül pedig a sakkórát és a sakktábla többféle megjelenítését.
 
-A felhasználó ezeket a funkciókat éri el a felületen:
+A felhasználó ezeket a funkciókat éri el a felületen.
 
-- **felhasználói fiók** kezelése:
+- **Felhasználói fiók**
   - regisztráció felhasználónévvel, e-mail-címmel és jelszóval
-  - bejelentkezés felhasználónévvel és jelszóval 
+  - bejelentkezés felhasználónévvel és jelszóval
   - kijelentkezés
-- **kétféle játékmód**:
-  - élő játszma egy másik felhasználó ellen
+- **Két játékmód**
+  - élő játszma egy másik, szintén ellenfelet kereső felhasználó ellen
   - játszma a gépi ellenfél ellen
-- **a játszma lejátszása**:
-  - a színeket mindkét esetben véletlenszerűen sorsolja a rendszer
+- **A játszma lejátszása**
+  - a színeket mindkét játékmódban véletlenszerűen sorsolja a rendszer
   - egy felhasználónak egyszerre csak egy játszmája lehet
-  - lépések az interaktív táblán, ahol egy bábu kiválasztásakor a tábla kiemeli azok szabályos lépéseit
+  - a lépések az interaktív táblán történnek, ahol egy bábu kiválasztásakor a tábla kiemeli a szabályos lépéseit
+  - a sakk minden szabálya érvényes, a sáncolás, az en passant ütés és a gyalogátváltoztatás is
   - a sakkóra mindkét játékosnak 10 percet ad a teljes játszmára, és mindkét játékosnál szinkronban jár
   - a játszmát bármikor fel lehet adni
   - megszakadt kapcsolat vagy az oldal újratöltése után a játszma ott folytatódik, ahol abbamaradt
-- **a játszma vége**:
-  - győzelem: matt, feladás, az ellenfél idejének lejárta
-  - döntetlen: patt, háromszori ismétlés, ötvenlépéses szabály, anyaghiány, vagy az idő lejárta
-  - megszakadás: ha a gépi ellenfél nem válaszol
-- **korábbi játszmák megtekintése**:
+- **A játszma vége**
+  - győzelem matt, feladás vagy az ellenfél idejének lejárta esetén
+  - döntetlen patt, háromszori ismétlés, az ötvenlépéses szabály vagy anyaghiány miatt, és bizonyos esetekben az idő lejártakor
+  - megszakadás, ha a gépi ellenfél nem válaszol
+- **Korábbi játszmák**
   - a játszmák listájában látható az ellenfél, a szín, az eredmény és a dátum
-  - egy játszma megnyitásakor látható a lépéslistája, és a lépések vizuálisan visszajátszhatóak a táblán
+  - egy játszma megnyitásakor látható a lépéslistája, és a lépések a táblán lépésenként visszajátszhatók
+- **Megjelenés**
+  - zöld és barna színtéma a felülethez és a sakktáblához
 
 A funkciókat és a szereplőket az alábbi use-case diagram foglalja össze. A Vendég csak regisztrálni és bejelentkezni tud, a többi funkciót a bejelentkezett Felhasználó éri el.
 
@@ -156,39 +154,25 @@ A funkciókat és a szereplőket az alábbi use-case diagram foglalja össze. A 
 
 *A rendszer use-case diagramja*
 
+### 1.3 A program környezete
+
+A rendszer webalkalmazás, amelyet a felhasználó telepítés nélkül, asztali böngészőből ér el. A webes kliens a Google Chrome legfrissebb asztali verziójában teljes funkcionalitással, a Mozilla Firefox és a Microsoft Edge asztali változatában pedig kielégítően működik.
+
+A kiszolgáló komponensek Docker-konténerekben futnak, így bármely gépen futtathatók, amelyen a Docker elérhető. Fejlesztéskor a teljes rendszer egy gépen fut Docker Compose-zal, az éles környezet pedig egy Microsoft Azure virtuális gépen. A rendszer futás közben egyetlen külső szolgáltatástól sem függ, és minden futó komponense ingyenes, nyílt forráskódú szoftver.
+
 <div style="page-break-after: always;"></div>
 
 ## 2. Megvalósítás
 
+A fejezet bemutatja a rendszer architektúráját, a komponenseit és a köztük lévő interfészeket, a fő folyamatokat és a játszma állapotait, az adatmodellt és a felhasználói felületet, a telepítést, majd a biztonság, a hibatűrés, a skálázhatóság, a nem funkcionális követelmények és a tesztelés megoldásait.
+
 ### 2.1 Architektúra
 
-A rendszer környezetét a C4 modell [1] rendszerkörnyezet-szintjén az alábbi ábra mutatja. A Vendég regisztrálhat és bejelentkezhet, a bejelentkezett Felhasználó pedig élő játszmát játszhat egy másik felhasználó vagy az AI ellenfél ellen, és megnézheti a korábbi játszmáit.
+A rendszert mikroszolgáltatás-architektúrában valósítottuk meg. A felbontás fő célja, hogy a valós idejű játékot és a nagy gépigényű sakkmotort leválasszuk a kevésbé kritikus funkcióktól, például a felhasználókezeléstől és a játszmaelőzményektől. Így a gépi ellenfél a többi szolgáltatástól függetlenül skálázható, és a futó játszmák akkor is folytatódnak, ha a felhasználókat kezelő szolgáltatás éppen nem érhető el. A komponensek technológiáját a feladatukhoz választottuk.
 
-```mermaid
-flowchart LR
-    guest(["Vendég"])
-    user(["Felhasználó"])
-    platform["<b>Online sakkplatform</b><br/>webes sakkalkalmazás<br/>élő és AI elleni játszmákkal"]
+Egy monolit egyszerűbb lett volna, mert nem kellene hozzá gateway, üzenetközvetítő és szolgáltatások közötti szerződés. A sakkmotor és a valós idejű kapcsolatok azonban ugyanazokon az erőforrásokon osztoznának a felhasználókezeléssel, és a rendszert csak egészében lehetne skálázni.
 
-    guest -->|"regisztrál, bejelentkezik"| platform
-    user -->|"élő játszmát játszik,<br/>megnézi a korábbi játszmáit"| platform
-```
-
-*A rendszer környezete a C4 modell rendszerkörnyezet-szintjén*
-
-A rendszert mikroszolgáltatás-architektúrában valósítottuk meg. A felbontás fő célja, hogy a valós idejű játékot és a nagy gépigényű sakkmotort leválasszuk a kevésbé kritikus funkcióktól, például a felhasználókezeléstől és a játszmaelőzményektől. Így a gépi ellenfél a többi szolgáltatástól függetlenül skálázható, és a futó játszmák akkor is folytatódnak, ha a felhasználókat kezelő szolgáltatás éppen nem érhető el. A komponensek technológiáját a feladatukhoz választottuk. A rendszer futás közben egyetlen külső szolgáltatástól sem függ, és minden futó komponense ingyenes, nyílt forráskódú szoftver.
-
-A webes kliens egy TypeScriptben írt React [2] alkalmazás, amely SPA alkalmazásként fut a böngészőben. A React komponensekből építi fel a felületet, így a sakktábla, a sakkóra és a játszmalista önálló, újrahasznosítható részek, és a sakktáblához kész React-komponens is elérhető. SPA alkalmazás lévén az oldalak közötti váltás nem tölti újra az oldalt. A felület a szervertől érkező eseményekre azonnal frissül.
-
-A szerver egyetlen belépési pontja egy API gateway, a webes klienstől érkező kérések mindegyike ezen keresztül megy. 
-
-A folyamatban lévő játszmákat a game-service kezeli, amely NestJS [3] keretrendszerben, Node.js-en fut. A Node.js eseményvezérelt, nem blokkoló I/O-modellje sok egyidejű, hosszan élő kapcsolatot kevés erőforrással szolgál ki, egy élő játszma pedig szinte csak ilyen munkából áll, vagyis a kliensek, a Redis és a sakkmotor válaszára való várakozásból. A NestJS beépítve támogatja a Socket.IO-alapú WebSocket-kapcsolatokat, és modulokba szervezi a kódot. Mivel a frontend és a game-service is TypeScriptben készül, mindkettő ugyanazt a sakkszabály-könyvtárat, a chess.js-t [4] használja. Így a kliensen kiemelt szabályos lépések pontosan azok, amelyeket a szerver elfogad, a lépés szabályosságáról viszont mindig a game-service dönt. A folyamatban lévő játszmák állapotát Redisben tárolja el, a befejezett játszmákat pedig RabbitMQ üzenetsorba rakja be.
-
-A gépi ellenfelet az engine-service adja, amely Pythonban készült. A python-chess [5] könyvtár ellenőrzi a kapott állást, és a Stockfish [6] sakkmotort a szabványos UCI protokollon keresztül, mélységi és időkorláttal futtatja, így ehhez a szolgáltatásnak nincs saját kódja. A Stockfish a legerősebb nyílt forráskódú sakkmotor, és ugyanabban a konténerben fut, mint a szolgáltatás. A HTTP API-t a FastAPI [7] keretrendszer adja, amely a kéréseket a modelljük alapján validálja.
-
-A nem folyamatban lévő játékkal kapcsolatos funkciókat, vagyis a felhasználókezelést, a munkameneteket és a játszmák hosszú távú eltárolását a platform-service látja el, amely ASP.NET Core [8] alapú. Az ASP.NET Core Identity kész megoldást ad a felhasználói fiókok tárolására és a jelszavak biztonságos hashelésére, az Entity Framework Core pedig paraméterezett lekérdezésekkel éri el az adatbázist, és migrációkkal kezeli a sémát. A C# erős típusossága és a keretrendszer beépített OpenAPI-támogatása pontosan leírt REST API-t ad. A játszmákat ez a mikroszolgáltatás veszi le a RabbitMQ üzenetsorból és teszi be a PostgreSQL adatbázisba, ahonnan elő is tudja venni a játszmaelőzmények lekérdezésekor.
-
-A rendszer konténereit és a köztük lévő kapcsolatokat a C4 modell konténerszintjén a következő ábra mutatja.
+A rendszer négy saját fejlesztésű komponensből, egy API gatewayből és három adattárolóból áll. A folyamatban lévő játszmákat a game-service vezeti, és az állapotukat a Redisben tartja. A gépi ellenfél lépéseit az engine-service számítja. A felhasználói fiókokat, a munkameneteket és a befejezett játszmákat a platform-service kezeli, és a PostgreSQL-ben tárolja, a befejezett játszmákat pedig a RabbitMQ juttatja el hozzá a game-service-től. A böngészőben futó React alkalmazás fájljait a frontend szolgálja ki, és a böngésző minden kérése az Envoy API gatewayen keresztül érkezik. A konténereket és a köztük lévő kapcsolatokat a C4 modell [1] konténerszintjén az alábbi ábra mutatja.
 
 ```mermaid
 flowchart TB
@@ -218,17 +202,6 @@ flowchart TB
 
 *A rendszer konténerei a C4 modell konténerszintjén*
 
-- Az **Envoy gateway** az egyetlen belépési pont a webes klienstől. Lezárja a TLS-kapcsolatot, ellenőrzi az access tokent, és az útvonal alapján továbbítja a kérést a megfelelő szolgáltatásnak.
-- A **frontend** a React alkalmazás statikus fájljait szolgálja ki egy nginx-konténerből, maga az alkalmazás a böngészőben fut.
-- A **platform-service** kezeli a felhasználói fiókokat és a munkameneteket, kiadja az access tokeneket, és tárolja a játszmaelőzményeket.
-- A **game-service** vezeti a folyamatban lévő játszmákat, párosítja a játékosokat, ellenőrzi a lépéseket és méri az időt. A klienssel Socket.IO-kapcsolaton keresztül kommunikál.
-- Az **engine-service** egy adott állásra kiszámítja az AI ellenfél lépését a Stockfish motorral.
-- A **PostgreSQL** a platform-service hosszú távú adatait tárolja.
-- A **Redis** a folyamatban lévő játszmák állapotát, a párosítási sort és a még el nem küldött eseményeket tárolja.
-- A **RabbitMQ** a befejezett játszmákat juttatja el a game-service-től a platform-service-hez.
-
-Az architektúra ára, hogy a szolgáltatások közötti kommunikációt is meg kellett tervezni. A game-service szinkron HTTP-kéréssel kéri el a gépi lépést, mert a játszma a válasz nélkül nem folytatódhat. A befejezett játszmát viszont aszinkron üzenettel adja át, hogy az akkor is megmaradjon, ha a platform-service éppen nem fut. A szolgáltatások három nyelven készülnek, ezért a köztük lévő interfészeket gépileg olvasható szerződések írják le, a REST interfészeket OpenAPI, a WebSocket-eseményeket és az üzeneteket AsyncAPI formátumban.
-
 A kódtárak a polyrepo elvet követik, vagyis minden telepítési egységnek saját Git-repója van a szoftarch-chess-platform GitHub-szervezetben.
 
 | Repó | Tartalom |
@@ -239,17 +212,15 @@ A kódtárak a polyrepo elvet követik, vagyis minden telepítési egységnek sa
 | platform-service | az ASP.NET Core platformszolgáltatás |
 | infra | a Docker Compose fájlok, a gateway konfigurációja, a szkriptek, a szolgáltatások közötti szerződések és a rendszer dokumentációja |
 
-Minden szolgáltatás a saját repójának CI-folyamatában építi a konténerképét, és egy verziócímkénél feltölti a GitHub Container Registrybe. Az infra repó Compose fájljai ezekre a képekre hivatkoznak, fejlesztéskor pedig a szomszédos mappákba klónozott repókból is építhetnek. Így egy verzió képét egyszer építjük, és mindenhol ugyanazt futtatjuk, ahogy a Twelve-Factor App [9] a build, a kiadás és a futtatás szétválasztásáról írja. A szerződések egy helyen és verziózva vannak, ezért a három nyelven írt szolgáltatás ugyanabból a forrásból dolgozik, és egy szerződés változását az érintett szolgáltatások gazdái is látják.
-
-Egy monolit egyszerűbb lett volna, mert nem kellene hozzá gateway, üzenetközvetítő és szolgáltatások közötti szerződés. A sakkmotor és a valós idejű kapcsolatok azonban ugyanazokon az erőforrásokon osztoznának a felhasználókezeléssel, és a rendszert csak egészében lehetne skálázni. A szerződéseket a szolgáltatók saját repójában is tarthattuk volna, de akkor minden fogyasztónak egy másik szolgáltatás repójában kellene keresnie őket, ezért kerültek a közös infra repóba.
+Minden szolgáltatás a saját repójának CI-folyamatában építi a konténerképét, és egy verziócímkénél feltölti a GitHub Container Registrybe. Az infra repó Compose fájljai ezekre a képekre hivatkoznak, fejlesztéskor pedig a szomszédos mappákba klónozott repókból is építhetnek. Így egy verzió képét egyszer építjük, és mindenhol ugyanazt futtatjuk, ahogy a Twelve-Factor App [2] a build, a kiadás és a futtatás szétválasztásáról írja.
 
 ### 2.2 Komponensek
 
-A rendszer komponensei jól elkülönülő felelősségeket látnak el: a frontend biztosítja a böngészős felületet, az Envoy az egyetlen külső belépési pont, a platform-service a felhasználói fiókokat és a játszmaelőzményeket kezeli, a game-service pedig a valós idejű játékmenetért felel. Az engine-service számítja a gépi ellenfél lépéseit; a PostgreSQL, a Redis és a RabbitMQ rendre a tartós adatokat, az aktív játszmák állapotát és az aszinkron eseményátadást támogatja. Az alfejezetek bemutatják az egyes komponensek célját, felelősségeit, technológiai választásait és indoklását, valamint – ahol ez segíti a megértést – belső felépítésüket és kapcsolataikat.
+Az alfejezetek a komponensek célját, felelősségeit, a választott technológiát és annak indoklását, a belső felépítésüket és a megjelenésüket a kódban mutatják be.
 
 #### 2.2.1 API gateway (Envoy)
 
-Célja, hogy a böngésző egyetlen címen érje el a rendszer minden részét, vagyis a frontend statikus fájljait, a platform-service REST API-ját és a game-service WebSocket-kapcsolatait. Mivel minden egy originről érkezik, CORS-ra nincs szükség. A gateway az access tokeneket is ellenőrzi, így ezt a logikát nem kell C#-ban és TypeScriptben is megírni, és egy érvénytelen kérés el sem jut a szolgáltatásokig. Ez a gateway offloading minta [10].
+Célja, hogy a böngésző egyetlen címen érje el a rendszer minden részét, vagyis a frontend statikus fájljait, a platform-service REST API-ját és a game-service WebSocket-kapcsolatait. Mivel minden egy originről érkezik, CORS-ra nincs szükség. A gateway az access tokeneket is ellenőrzi, így ezt a logikát nem kell C#-ban és TypeScriptben is megírni, és egy érvénytelen kérés el sem jut a szolgáltatásokig. Ez a gateway offloading minta [3].
 
 Az első felelőssége az útvonalak szerinti továbbítás. Az Envoy a sorrendben első illeszkedő útvonalat választja.
 
@@ -265,13 +236,13 @@ A game-service-nek nincs REST útvonala. Egy élő játszma minden művelete Soc
 
 A gateway zárja le a TLS-kapcsolatot. Csak HTTPS-en figyel, HTTP/2-t és HTTP/1.1-et is elfogad, a WebSocket-kapcsolatok pedig WSS-en épülnek fel. Mögötte a konténerek a Docker-hálózatokon titkosítatlan HTTP-n kommunikálnak, ezek a hálózatok nem hagyják el a gépet.
 
-Az access tokent az Envoy `jwt_authn` szűrője [11] ellenőrzi. A tokent a `__Host-access-token` cookie-ból vagy az `Authorization` fejlécből olvassa, és ellenőrzi az ES256 aláírást, a kiállítót, a célközönséget és a lejáratot. A nyilvános kulcsot egy helyi fájlból olvassa, így indításkor sem függ a platform-service-től. Érvényes token esetén a token `sub` claimjét az `x-user-id`, a `preferred_username` claimjét pedig az `x-user-name` fejlécbe teszi, és a szolgáltatások ebből a két fejlécből tudják meg, ki a felhasználó. Ezeket a fejléceket a gateway minden beérkező kérésből eltávolítja, ezért a kliens nem tudja hamisítani őket.
+Az access tokent az Envoy `jwt_authn` szűrője [4] ellenőrzi. A tokent a `__Host-access-token` cookie-ból vagy az `Authorization` fejlécből olvassa, és ellenőrzi az ES256 aláírást, a kiállítót, a célközönséget és a lejáratot. A nyilvános kulcsot egy helyi fájlból olvassa, így indításkor sem függ a platform-service-től. Érvényes token esetén a token `sub` claimjét az `x-user-id`, a `preferred_username` claimjét pedig az `x-user-name` fejlécbe teszi, és a szolgáltatások ebből a két fejlécből tudják meg, ki a felhasználó. Ezeket a fejléceket a gateway minden beérkező kérésből eltávolítja, ezért a kliens nem tudja hamisítani őket.
 
 Két rövid Lua-szkript ellenőrzi a kérések originjét. Egy másik originről érkező WebSocket-kézfogást és adatot módosító API-kérést a gateway 403-as válasszal elutasít. Ehhez a böngésző által beállított `Sec-Fetch-Site` és `Origin` fejlécet vizsgálja, amelyet egy weboldal nem tud megváltoztatni. Ez véd a CSRF-támadások ellen, amelyekben egy idegen oldal a felhasználó cookie-jaival küldene kérést.
 
-A bejelentkezési kísérleteket a gateway token bucket algoritmussal [12] korlátozza, amelyben minden kliens IP-címnek saját vödre van. Egy vödörben legfeljebb 30 token fér el, és 2 másodpercenként egy új token kerül bele, így egy címről egyszerre 30 kísérlet lehetséges, utána 2 másodpercenként egy. A korlátot túllépő kérés 429-es választ kap, és nem jut el a platform-service-hez. Az értékek a Supabase jelszavas bejelentkezésének alapértelmezéseit követik [13], így egy elgépelt jelszó vagy több, egy NAT mögötti felhasználó sem ütközik a korlátba. A korlátozás az origin ellenőrzése után következik, így egy idegen oldal a látogatói böngészőjéből küldött kérésekkel sem tudja elhasználni a látogatók kísérleteit. Felhasználónkénti korlát szándékosan nincs, mert a rendszerben nincs fiók-helyreállítás, így egy zárolás véglegesen kizárná a felhasználót, és bárki kizárhatna bárkit. A korlát címenként számol, így a több címről érkező próbálkozásokat nem fogja össze.
+A bejelentkezési kísérleteket a gateway token bucket algoritmussal [5] korlátozza, amelyben minden kliens IP-címnek saját vödre van. Egy vödörben legfeljebb 30 token fér el, és 2 másodpercenként egy új token kerül bele, így egy címről egyszerre 30 kísérlet lehetséges, utána 2 másodpercenként egy. A korlátot túllépő kérés 429-es választ kap, és nem jut el a platform-service-hez. Az értékek a Supabase jelszavas bejelentkezésének alapértelmezéseit követik [6], így egy elgépelt jelszó vagy több, egy NAT mögötti felhasználó sem ütközik a korlátba. A korlátozás az origin ellenőrzése után következik, így egy idegen oldal a látogatói böngészőjéből küldött kérésekkel sem tudja elhasználni a látogatók kísérleteit. Felhasználónkénti korlát szándékosan nincs, mert a rendszerben nincs fiók-helyreállítás, így egy zárolás véglegesen kizárná a felhasználót, és bárki kizárhatna bárkit. A korlát címenként számol, így a több címről érkező próbálkozásokat nem fogja össze.
 
-A gateway a Docker szolgáltatásnevét a szolgáltatás minden példányának címére feloldja, így a felskálázott példányok között is elosztja a kéréseket. A WebSocket-útvonalakon a kérés időkorlátja ki van kapcsolva, a tétlenségi időkorlát pedig az alapértelmezett 5 perc helyett egy óra, így egy hosszú játszma kapcsolata sem szakad meg. Végül minden kérésről egy naplósort ír a konténer standard kimenetére.
+A WebSocket-útvonalakon a kérés időkorlátja ki van kapcsolva, a tétlenségi időkorlát pedig az alapértelmezett 5 perc helyett egy óra, így egy hosszú játszma kapcsolata sem szakad meg. Végül minden kérésről egy naplósort ír a konténer standard kimenetére.
 
 A választott technológia az Envoy Proxy 1.40 a hivatalos konténerképből, statikus YAML-konfigurációval. Azért választottuk, mert ingyenesen és beépítve tudja mindazt, amire szükségünk van. A JWT-ellenőrző szűrője cookie-ból is olvassa a tokent, helyi kulcsfájllal is működik, útvonalanként beállítható, és a claimeket fejlécekbe tudja tenni. Emellett IP-címenkénti rate limitinget, terheléselosztást, hibatűrési eszközöket, például circuit breakert és újrapróbálkozást, valamint részletes statisztikákat kínál. Csak konfigurációból áll, így nincs saját kódja, és aktív CNCF-projekt.
 
@@ -300,7 +271,7 @@ flowchart LR
 
 *Az Envoy szűrőlánca egy kérés útján*
 
-Megjelenése a kódban az infra repó `envoy/envoy.yaml` fájlja. A konfigurációt, a TLS-tanúsítványt és a tokenek nyilvános kulcsát a Compose csak olvashatóan csatolja a konténerbe, a tokeneket aláíró titkos kulcs pedig nem kerül a gatewayhez. Az Envoy adminisztrációs felülete csak a konténeren belül figyel, és csak a health check használja.
+Megjelenése a kódban az infra repó `envoy/envoy.yaml` fájlja. Az Envoy adminisztrációs felülete csak a konténeren belül figyel, és csak a health check használja.
 
 #### 2.2.2 Webes kliens (frontend)
 
@@ -309,10 +280,10 @@ Célja, hogy a felhasználó böngészőből érje el a rendszer minden funkció
 - Megjeleníti az oldalakat, és a bejelentkezéstől függően engedi vagy irányítja át a felhasználót.
 - A platform-service REST API-ján kezeli a fiókot, és lekéri a játszmaelőzményeket.
 - A game-service-szel Socket.IO-kapcsolatot tart, amíg a felhasználó be van jelentkezve, és ennek eseményeiből vezeti az élő játszma állapotát.
-- Megjeleníti a sakktáblát, kiemeli a kiválasztott bábu szabályos lépéseit, és elküldés előtt ellenőrzi a lépést. A lépésről végül mindig a game-service dönt.
+- Megjeleníti a sakktáblát, kiemeli a kiválasztott bábu szabályos lépéseit, és elküldés előtt ellenőrzi a lépést.
 - Visszajátssza a befejezett játszmákat.
 
-A választott technológia a React 19 TypeScripttel, a Vite build-eszközzel. A fő könyvtárakat az alábbi táblázat mutatja.
+A választott technológia a React 19 [7] TypeScripttel és a Vite build-eszközzel. A React komponensekből építi fel a felületet, így a sakktábla, a sakkóra és a játszmalista önálló, újrahasznosítható részek, és a sakktáblához kész React-komponens is elérhető. Az alkalmazás SPA, így az oldalak közötti váltás nem tölti újra az oldalt, és a felület a szervertől érkező eseményekre azonnal frissül. A fő könyvtárakat az alábbi táblázat mutatja.
 
 | Könyvtár | Felhasználás |
 |---|---|
@@ -362,9 +333,9 @@ Célja, hogy kiszolgálja a rendszer hosszú távú, nem valós idejű funkciói
 - Fogadja a befejezett játszmák eseményeit a RabbitMQ-ból, és elmenti a játszmákat.
 - Lapozva listázza a bejelentkezett felhasználó játszmáit, és visszaad egy játszmát a lépéseivel.
 
-Az access tokeneket maga nem ellenőrzi. A felhasználót a gateway által beállított `x-user-id` és `x-user-name` fejlécekből ismeri meg, és csak a gatewayen keresztül érhető el.
+Az access tokeneket maga nem ellenőrzi, és csak a gatewayen keresztül érhető el.
 
-A választott technológia a .NET 10 és az ASP.NET Core. A szolgáltatás fő könyvtárait és a szerepüket az alábbi táblázat mutatja.
+A választott technológia a .NET 10 és az ASP.NET Core [8]. A C# erős típusossága és a keretrendszer beépített OpenAPI-támogatása pontosan leírt REST API-t ad. A szolgáltatás fő könyvtárait és a szerepüket az alábbi táblázat mutatja.
 
 | Könyvtár | Felhasználás |
 |---|---|
@@ -376,11 +347,11 @@ A választott technológia a .NET 10 és az ASP.NET Core. A szolgáltatás fő k
 | RabbitMQ.Client | a befejezett játszmák fogadása |
 | a beépített OpenAPI és a Scalar | az API kipróbálható leírása fejlesztői módban |
 
-Az ASP.NET Core Identity [14] normalizálja a felhasználóneveket és az e-mail-címeket, így a kis- és nagybetűtől független egyediség vele együtt jár, a jelszavakat pedig sózott PBKDF2-vel hasheli. Az Identity végpontjait és cookie-jait nem használjuk, mert a tokeneket a szolgáltatás maga adja ki. A JWT-könyvtár ES256 aláírást ír, és kiszámítja a kulcs ujjlenyomatát, így a szolgáltatásnak nincs saját kriptográfiai kódja. A RabbitMQ-t a hivatalos kliensen keresztül, üzenetkezelő könyvtár nélkül használjuk, mert az üzenetek borítékát a szerződés rögzíti, egy olyan könyvtár pedig, mint a MassTransit, a saját borítékát és elnevezéseit hozná.
+Az ASP.NET Core Identity [9] végpontjait és cookie-jait nem használjuk, mert a tokeneket a szolgáltatás maga adja ki. A JWT-könyvtár ES256 aláírást ír, és kiszámítja a kulcs ujjlenyomatát, így a szolgáltatásnak nincs saját kriptográfiai kódja. A RabbitMQ-t a hivatalos kliensen keresztül, üzenetkezelő könyvtár nélkül használjuk, mert az üzenetek borítékát a szerződés rögzíti, egy olyan könyvtár pedig, mint a MassTransit, a saját borítékát és elnevezéseit hozná.
 
-A konténerkép a Microsoft shell és csomagkezelő nélküli, úgynevezett chiseled képére épül, és a szolgáltatás nem root felhasználóként fut. Mivel a képben curl sincs, a health checket egy kis .NET konzolalkalmazás végzi, amely a kép része, ahogy a .NET csapata is javasolja [15].
+A konténerkép a Microsoft shell és csomagkezelő nélküli, úgynevezett chiseled képére épül, és a szolgáltatás nem root felhasználóként fut. Mivel a képben curl sincs, a health checket egy kis .NET konzolalkalmazás végzi, amely a kép része, ahogy a .NET csapata is javasolja [10].
 
-A belső felépítése a Clean Architecture [16] elvét követi négy projektben. A belső rétegek nem ismerik a külsőket, ezt a projektreferenciák biztosítják, így a fordító ellenőrzi a függőségi szabályt. Az Application réteg portokat, vagyis interfészeket definiál, a külső rétegek pedig ezeket valósítják meg, és a függőséginjektálás köti össze őket. A rétegeket és a kapcsolataikat az alábbi ábra mutatja.
+A belső felépítése a Clean Architecture [11] elvét követi négy projektben. A belső rétegek nem ismerik a külsőket, ezt a projektreferenciák biztosítják, így a fordító ellenőrzi a függőségi szabályt. Az Application réteg portokat, vagyis interfészeket definiál, a külső rétegek pedig ezeket valósítják meg, és a függőséginjektálás köti össze őket. A rétegeket és a kapcsolataikat az alábbi ábra mutatja.
 
 ```mermaid
 flowchart TD
@@ -407,13 +378,13 @@ A Domain réteg tartalmazza az entitásokat és a domain szabályokat. Ide tarto
 
 Az Application réteg tartalmazza a use case-eket, egy-egy interfésszel és megvalósítással. Az `IAuthService` regisztrál és beléptet, az `ISessionService` frissít és kiléptet, az `IUserService` visszaadja az aktuális felhasználót, az `IGameHistoryService` listázza és lekéri a játszmákat, az `IFinishedGameService` pedig rögzíti a befejezett játszmát. A use case-ek portokon keresztül érik el a külvilágot. Ezek az `IUserAccounts` a fiókokhoz, az `ISessionRepository` és az `IGameRepository` a két aggregátumhoz, az `IUnitOfWork` a mentéshez, az `IAccessTokenIssuer` a tokenekhez és az `ICurrentUser` a bejelentkezett felhasználóhoz. Itt vannak a validátorok, a DTO-k és azok a kivételek is, amelyekből hibaválasz lesz. A réteg nem függ az ASP.NET Core-tól és az EF Core-tól. Megjelenése a kódban a `PlatformService.Application` projekt.
 
-Az Infrastructure réteg valósítja meg a portokat. Itt van a `PlatformDbContext`, amely egyben a Unit of Work, a két repository, az entitáskonfigurációk és a migrációk, az Identity felhasználótípusa és tárolója, valamint az access tokeneket aláíró osztály. Itt fut két háttérfolyamat is. A `GameFinishedConsumer` a RabbitMQ-ból fogadja a befejezett játszmákat, az `ExpiredSessionCleanup` pedig rendszeresen törli a lejárt refresh tokeneket és munkameneteket. Megjelenése a kódban a `PlatformService.Infrastructure` projekt.
+Az Infrastructure réteg valósítja meg a portokat. Itt van a `PlatformDbContext`, amely egyben a Unit of Work, a két repository, az entitáskonfigurációk és a migrációk, az Identity felhasználótípusa és tárolója, valamint az access tokeneket aláíró osztály. Itt fut két háttérfolyamat is. A `GameFinishedConsumer` a RabbitMQ-ból egyesével fogadja és rögzíti a befejezett játszmákat, az `ExpiredSessionCleanup` pedig rendszeresen törli a lejárt refresh tokeneket és munkameneteket. Megjelenése a kódban a `PlatformService.Infrastructure` projekt.
 
 Az Api réteg tartalmazza a controllereket, a gateway fejléceiből dolgozó hitelesítést, a hibakezelést és a kérésfeldolgozási láncot. A `Program.cs` a composition root, amely csak a rétegek egy-egy regisztráló metódusát hívja, és beállítja a middleware-ek sorrendjét. Megjelenése a kódban a `PlatformService.Api` projekt.
 
-A health probe a rétegeken kívül álló kis konzolalkalmazás, amely semmilyen projektre nem hivatkozik. Egyetlen HTTP-kérést küld a szolgáltatás `/health/ready` végpontjára, és a válasz alapján lép ki. Megjelenése a kódban a `PlatformService.HealthProbe` projekt.
+A health probe a rétegeken kívül álló kis konzolalkalmazás, amely semmilyen projektre nem hivatkozik. Megjelenése a kódban a `PlatformService.HealthProbe` projekt.
 
-A rétegek a minta N-rétegű bontásának az alábbiak szerint felelnek meg. A lényeges különbség, hogy az N-rétegű felépítésben az üzleti logika függ az adathozzáférési rétegtől, itt viszont az Infrastructure függ az Application rétegtől, és az üzleti logika csak a saját portjait ismeri.
+A rétegek a klasszikus N-rétegű bontásnak az alábbiak szerint felelnek meg. A lényeges különbség, hogy az N-rétegű felépítésben az üzleti logika függ az adathozzáférési rétegtől, itt viszont az Infrastructure függ az Application rétegtől, és az üzleti logika csak a saját portjait ismeri.
 
 | Clean Architecture réteg | Az N-rétegű megfelelője |
 |---|---|
@@ -441,9 +412,9 @@ flowchart LR
 
 Az első lépés a kliens IP-címét és a sémát csak a beállított belső hálózatokról érkező továbbítási fejlécekből veszi át. HTTPS-átirányítás, HSTS, CORS és rate limiting itt nincs, mert ezeket a gateway végzi. A következő lépés a kivételeket és a törzs nélküli hibaválaszokat egységes hibaválasszá alakítja. Ezután a gateway `x-request-id` fejléce korrelációs azonosítóként a naplózás hatókörébe kerül, így egy kérés naplósorai összekapcsolhatók. A hitelesítés az `x-user-id` és az `x-user-name` fejlécből állítja össze a felhasználót, és sikertelen, ha az azonosító nem UUID, vagy a név üres. Az alapértelmezett engedélyezés minden végponton bejelentkezett felhasználót kér, kivéve a regisztrációt, a bejelentkezést, a frissítést, a kijelentkezést, a health checkeket és fejlesztői módban az API leírását. Végül a controller továbbadja a kérést egy use case-nek, és visszaadja az eredményt.
 
-A bemeneteket a FluentValidation [17] ellenőrzi az Application rétegben, minden kérés- és parancstípushoz saját validátor tartozik, és egy use case első lépése mindig a validálás. A fiókok szabályai és a hibaüzenetek szövege ugyanazok, mint a frontenden. A jelszó és az e-mail-cím hosszát a frontend és a szolgáltatás is Unicode kódpontokban számolja, így ugyanarra a szövegre ugyanazt a hosszt kapják. A befejezett játszma eseményének validátora a szerződés szabályait ellenőrzi, például hogy minden lépés UCI-jelölésű.
+A bemeneteket a FluentValidation [12] ellenőrzi az Application rétegben, minden kérés- és parancstípushoz saját validátor tartozik, és egy use case első lépése mindig a validálás. A fiókok szabályai és a hibaüzenetek szövege ugyanazok, mint a frontenden. A jelszó és az e-mail-cím hosszát a frontend és a szolgáltatás is Unicode kódpontokban számolja, így ugyanarra a szövegre ugyanazt a hosszt kapják. A befejezett játszma eseményének validátora a szerződés szabályait ellenőrzi, például hogy minden lépés UCI-jelölésű.
 
-Minden hiba RFC 9457 szerinti ProblemDetails [18] formában, `application/problem+json` tartalomtípussal érkezik a kliensnek. A kivételeket egyetlen kivételkezelő alakítja át, és minden hibaválasz tartalmaz egy `traceId` és egy `correlationId` mezőt. A fő esetek a következők.
+Minden hiba RFC 9457 szerinti ProblemDetails [13] formában, `application/problem+json` tartalomtípussal érkezik a kliensnek. A kivételeket egyetlen kivételkezelő alakítja át, és minden hibaválasz tartalmaz egy `traceId` és egy `correlationId` mezőt. A fő esetek a következők.
 
 | Ok | Állapotkód |
 |---|---|
@@ -466,42 +437,75 @@ A szolgáltatás a beállításait az `appsettings.json` fájlból és környeze
 
 A naplózás a beépített `ILogger` segítségével történik. Fejlesztői módon kívül a konzolra JSON-formátumú sorok kerülnek, a hatókörökkel és UTC időbélyeggel. Az alapértelmezett szint az Information, az EF Core SQL-parancsai viszont csak hiba esetén kerülnek a naplóba. Az időtől függő logika egy `TimeProvider` példányt kap, így a tesztek a saját órájukkal futtathatják. A szolgáltatásnak két health check végpontja van. A `/health/live` csak azt jelzi, hogy a folyamat fut, a `/health/ready` pedig az adatbázist is ellenőrzi. Egyik sincs az `/api` alatt, így a gateway nem teszi elérhetővé őket.
 
-A `GameFinishedConsumer` egyszerre egy üzenetet dolgoz fel a befejezett játszmák sorából. Egy játszmát csak az adatbázis-tranzakció véglegesítése után nyugtáz, egy már feldolgozott eseményt pedig változtatás nélkül nyugtáz, így az ismételt kézbesítés nem hoz létre második játszmát. Egy érvénytelen üzenet azonnal a hibás üzenetek sorába kerül. Átmeneti adatbázishiba esetén az üzenet visszakerül a sorba, és nem számít bele a kézbesítési korlátba. Ha a kapcsolat megszakad, vagy a RabbitMQ induláskor nem érhető el, a szolgáltatás rendszeresen újra kapcsolódik, és közben az API tovább működik.
-
 #### 2.2.4 game-service (NestJS)
 
-- **Célja:**  
-  A `game-service` a platform valós idejű játékszervező mikroszolgáltatása. Feladata a folyamatban lévő mérkőzések teljes életciklusának kezelése: párosítás, lépésfogadás, szabályellenőrzés, sakkórák mérése, partik lezárása és az események aszinkron továbbítása.
+Célja, hogy vezesse a folyamatban lévő játszmákat a párosítástól a játszma végéig. A felelősségei a következők.
 
-- **Felelősségei:**
-  - **Párosítás:** Valós idejű, FIFO elvű várósor kezelése két játékos véletlenszerű összekapcsolására.
-  - **Valós idejű kommunikáció:** Alacsony késleltetésű kétirányú WebSocket kapcsolatok biztosítása Socket.IO segítségével (`/ws/game`).
-  - **Munkamenet-kezelés:** Felhasználói szobák (`user:<userId>`) révén több fül/eszköz egyidejű szinkronizálása; felhasználónként szigorúan legfeljebb egy aktív mérkőzés vagy várakozás engedélyezett.
-  - **Szabályellenőrzés:** A sakk szabályainak érvényesítése a `chess.js` könyvtárral (szabályos lépések, sáncolás, en passant, gyalogátváltoztatás, sakk, matt, döntetlenek).
-  - **Sakkóra:** 10 perces gondolkodási idő játékosonként; valós idejű óraszámítás és határidő-ellenőrzés.
-  - **AI mérkőzések:** Játszmák kiszolgálása a gép ellen az `engine-service` (Stockfish) szinkron REST hívásával.
-  - **Eseményátadás:** Befejezett játszmák továbbítása RabbitMQ-n keresztül (Transactional Outbox mintával) a tartós tárolásért felelős `platform-service` felé.
+- Párosítja a véletlen ellenfelet kereső felhasználókat, és elindítja a gépi ellenfél elleni játszmákat.
+- Socket.IO-kapcsolatot tart a kliensekkel, és a játszma eseményeit a felhasználó minden kapcsolatára elküldi.
+- Ellenőrzi a lépéseket, és felismeri a játszma végét.
+- Méri a játékosok idejét, és lezárja azokat a játszmákat, amelyekben lejárt egy óra.
+- Elkéri a gépi ellenfél lépéseit az engine-service-től.
+- A befejezett játszmákat eseményként átadja a RabbitMQ-nak.
 
-- **Technológia és indoklás:**
-  - **NestJS (TypeScript):** Moduláris, típusos keretrendszer beépített függőséginjektálással, kifejezetten alkalmas nagy egyidejűségű I/O műveletekre.
-  - **Socket.IO:** Kizárólagos WebSocket transzport a minimális hálózati késleltetésért (az Envoy mögött a HTTP polling fallback le van tiltva).
-  - **chess.js (1.4.0):** Megbízható, determinisztikus sakkmag; a frontenddel azonos logikát garantál.
-  - **@redis/client:** A Redis hivatalos Node.js-kliense, amely az atomi Lua szkripteket is futtatja.
+A választott technológia a NestJS 12 [14] keretrendszer Node.js-en, TypeScriptben. A Node.js eseményvezérelt, nem blokkoló I/O-modellje sok egyidejű, hosszan élő kapcsolatot kevés erőforrással szolgál ki, egy élő játszma pedig szinte csak ilyen munkából áll, vagyis a kliensek, a Redis és a sakkmotor válaszára való várakozásból. A NestJS beépítve támogatja a Socket.IO-alapú WebSocket-kapcsolatokat, függőséginjektálással köti össze az osztályokat, és modulokba szervezi a kódot. A fő könyvtárakat az alábbi táblázat mutatja.
 
-- **Belső felépítése:**
-  - `src/game/`: A WebSocket gateway (`GameGateway`) és az üzleti folyamatok vezérlése (`joinQueue`, `leaveQueue`, `startBotGame`, `makeMove`, `resign`, `getState`).
-  - `src/domain/`: Sakkszabályok, táblaállapot (FEN), lépések (UCI) és típusdefiníciók.
-  - `src/redis/`: `RedisService`, a játékállapotok, státuszok, határidők és az outbox atomi Lua kezelése.
-  - `src/engine/`: `EngineClient`, HTTP REST kliens az `engine-service` felé (15s timeout, 1 újrapróbálkozás).
-  - `src/clock/`: `ClockService`, másodpercenként futó háttérfolyamat a lejárt sakkórák lezárására.
-  - `src/outbox/`: `OutboxPublisher`, 1,5 másodpercenként továbbítja a befejezett meccseket a RabbitMQ felé.
-  - `src/config/`: Környezeti változók típusos konfigurációja és validációja.
+| Könyvtár | Felhasználás |
+|---|---|
+| NestJS 12 a Socket.IO-adapterével | a keretrendszer és a WebSocket-gateway |
+| Socket.IO 4 | a kapcsolat a kliensekkel |
+| chess.js 1.4 | a sakk szabályai |
+| node-redis 6 | a Redis elérése és a Lua-szkriptek futtatása |
+| amqplib | az események küldése a RabbitMQ-ba |
+| NestJS Config | a beállítások beolvasása |
+
+A sakk szabályait a chess.js [15] könyvtár ellenőrzi. Mivel a frontend is TypeScriptben készül, a kliens ugyanezt a könyvtárat használja, így a kliensen kiemelt szabályos lépések pontosan azok, amelyeket a szerver elfogad. A lépés szabályosságáról viszont mindig a game-service dönt.
+
+A belső felépítését az alábbi ábra mutatja.
+
+```mermaid
+flowchart TD
+    clients(["Böngészők"])
+    gateway["<b>GameGateway</b><br/>a kliensek eseményei és a nyugták"]
+    clock["<b>ClockService</b><br/>a lejárt határidők, másodpercenként"]
+    service["<b>GameService</b><br/>párosítás, lépések, feladás,<br/>a játszma lezárása"]
+    rules["<b>ChessRules</b><br/>a sakk szabályai a chess.js-sel"]
+    engineClient["<b>EngineClient</b><br/>a gépi lépés kérése"]
+    redisService["<b>RedisService</b><br/>a játszmák Lua-szkriptekkel"]
+    outbox["<b>OutboxPublisher</b><br/>az outbox továbbítása"]
+    redis[("Redis")]
+    engine["engine-service"]
+    mq[["RabbitMQ"]]
+
+    clients -.->|"Socket.IO"| gateway
+    gateway --> service
+    clock --> service
+    clock --> redisService
+    service --> rules
+    service --> engineClient
+    service --> redisService
+    outbox --> redisService
+    engineClient -.-> engine
+    redisService -.-> redis
+    outbox -.-> mq
+```
+
+*A game-service moduljai. A folytonos nyilak hívások, a szaggatott nyilak hálózati kapcsolatok.*
+
+Megjelenése a kódban a game-service repó `src` mappája, ahol minden modulnak saját almappája van. A sakkszabályok és a szerződések típusai a `domain`, a beállítások és azok ellenőrzése a `config` mappában vannak.
 
 #### 2.2.5 engine-service (Python)
 
-Az engine-service-t a game-service szinkron HTTP-szolgáltatásként használja: egy megadott FEN-állásból kiszámítja a gépi ellenfél következő lépését. Nem tárol játszmaállapotot, nem módosítja a játszmát és nem kommunikál közvetlenül a böngészővel; a visszakapott lépést a game-service ellenőrzi és alkalmazza.
+Célja, hogy kiszámítsa a gépi ellenfél következő lépését egy adott állásra. A felelősségei a következők.
 
-A FastAPI kezeli a HTTP API-t, a Pydantic modellek validálják a kérést és a választ, az Uvicorn futtatja az alkalmazást. A python-chess ellenőrzi a FEN-t és kommunikál a Stockfish-sel annak szabványos UCI protokollján keresztül. A Stockfish a konténerben, külön folyamatként fut. A gépi ellenfél egyetlen rögzített erősséggel játszik: a keresési mélység alapértelmezése 10, a számítás legfeljebb 8,5 másodperc. Nehézségi fokozatok nincsenek.
+- Ellenőrzi a kapott állást és a játékváltozatot.
+- A Stockfish motorral kiszámítja a soron következő fél lépését.
+
+A szolgáltatás nem tárol játszmaállapotot, nem módosítja a játszmát, és nem kommunikál közvetlenül a böngészővel. A visszaadott lépést a game-service ellenőrzi és alkalmazza.
+
+A választott technológia a Python 3.14, a FastAPI [16] keretrendszer és a python-chess [17] könyvtár. A python-chess ellenőrzi a kapott állást, és a Stockfish [18] sakkmotort a szabványos UCI protokollon keresztül, mélységi és időkorláttal futtatja, így magához a motorhoz nem kellett saját kódot írni. A Stockfish a legerősebb nyílt forráskódú sakkmotor. A FastAPI a kérést és a választ Pydantic modellek alapján validálja, az alkalmazást pedig az Uvicorn futtatja. A gépi ellenfél egyetlen rögzített erősséggel játszik, a keresési mélység alapértelmezése 10, a számítás pedig legfeljebb 8,5 másodperc. Nehézségi fokozatok nincsenek.
+
+A belső felépítését egy lépéskérés útján az alábbi ábra mutatja. A Stockfish a szolgáltatással azonos konténerben, külön folyamatként fut. Egy példányban egy Stockfish-folyamat dolgozik, amely a kéréseket egymás után szolgálja ki.
 
 ```mermaid
 flowchart LR
@@ -514,15 +518,13 @@ flowchart LR
 
 *Az engine-service lépéskérése*
 
-A szolgáltatás Python 3.14-alapú, hivatalos Debian slim konténerképből épül, és nem root felhasználóként fut. A `GET /health` végpontot a Compose health checkje használja. Az alkalmazás a játszmaállapot szempontjából állapotmentes, ezért több példányra osztható, de a jelenlegi Compose egy példányt futtat. Egy példányban egy Stockfish-folyamat dolgozik, amely a kéréseket egymás után szolgálja ki; a várakozás legfeljebb egy másodperc, ezért a párhuzamos terhelés további motorpéldányokat vagy külön terheléselosztást igényel.
-
-A megvalósítás az engine-service repó `engine_service` mappájában található. Az API szerződése az infra repó `contracts/engine-service.openapi.yaml` fájlja.
+A konténerkép a hivatalos Python 3.14 slim képre épül, és a szolgáltatás nem root felhasználóként fut. Megjelenése a kódban az engine-service repó `engine_service` mappája.
 
 #### 2.2.6 PostgreSQL (relációs adatbázis)
 
 Célja a rendszer hosszú távon megőrzendő adatainak tárolása. Ezek a felhasználói fiókok a jelszavak hashével, a munkamenetek a refresh tokenek hashével és a befejezett játszmák a lépéstörténetükkel.
 
-Az adatbázis egyetlen használója a platform-service. Minden SQL-t használó szolgáltatás saját adatbázist és saját adatbázis-felhasználót kap, és csak a sajátjához fér hozzá, ez a database per service minta [19]. Jelenleg egy ilyen adatbázis van, a platform nevű, amelynek tulajdonosa az azonos nevű felhasználó. Hálózati szinten is csak a platform-service és a migrációit futtató konténer éri el a szervert. Szolgáltatások közötti SQL-lekérdezés nincs, egy ilyen igényt API-n vagy eseményen keresztül kell kiszolgálni.
+Az adatbázis egyetlen használója a platform-service. Minden SQL-t használó szolgáltatás saját adatbázist és saját adatbázis-felhasználót kap, és csak a sajátjához fér hozzá, ez a database per service minta [19]. Jelenleg egy ilyen adatbázis van, a platform nevű, amelynek tulajdonosa az azonos nevű felhasználó. Szolgáltatások közötti SQL-lekérdezés nincs, egy ilyen igényt API-n vagy eseményen keresztül kell kiszolgálni.
 
 A választott technológia a PostgreSQL 18 a hivatalos Alpine-alapú konténerképből, egyetlen példányban. Ingyenes és nyílt forráskódú, a hivatalos képe amd64 és arm64 architektúrán is fut, és kevés erőforrást igényel, ami a helyi futtatásnál számít, hiszen mellette a rendszer összes többi konténere is fut. Az EF Core támogatása kiforrott, az Npgsql szolgáltató [20] kiadásai követik az EF Core főverzióit, és az ASP.NET Core Identity is működik vele. A 18-as a döntés idején a legújabb stabil főverzió volt, és 2030 novemberéig kap javításokat [21]. Széles körben használt, a Stack Overflow 2025-ös felmérésében 55,6%-kal a leggyakrabban használt adatbázis [22], így sok hozzá a dokumentáció és a példa. A replikáció és a particionálás a későbbi skálázást is lehetővé teszi.
 
@@ -530,77 +532,38 @@ Az elvetett alternatívák közül a Microsoft SQL Servernek saját EF Core szol
 
 A konfigurációja a következő.
 
-- Az adatok a postgres-data nevű Docker-kötetben vannak, így a konténer újralétrehozása után is megmaradnak.
 - Egy üres adatkönyvtár első indításakor a `postgres/init/create-platform-database.sql` szkript létrehozza a platform-service adatbázisát és felhasználóját, majd megvonja a többi felhasználótól a kapcsolódás jogát. A szuperfelhasználó és a platform-service jelszava a `POSTGRES_ADMIN_PASSWORD` és a `POSTGRES_PLATFORM_PASSWORD` környezeti változóból jön.
 - A migrációkat a platform-service képében lévő migrációs csomag futtatja egy egyszer lefutó konténerben, mielőtt a szolgáltatás elindul. A Microsoft is azt javasolja, hogy az EF Core migrációi a telepítés egy lépéseként fussanak, ne minden példány indulásakor [23]. Így több példány esetén is egyszer futnak le, és maga a szolgáltatás akkor is elindul, ha az adatbázis éppen nem érhető el.
-- A health check a `pg_isready` paranccsal kérdezi a szervert a konténeren belül.
-- A platform-service a `ConnectionStrings__Platform` környezeti változóból kapja a kapcsolati karakterláncot, amelyet a Compose állít be.
-- Fejlesztéshez a szerver a 127.0.0.1:5432 címen is elérhető, így a gépen futó platform-service és az adatbázis-kezelő eszközök is ugyanahhoz az adatbázishoz kapcsolódhatnak. Ezt a címet csak ugyanaz a gép éri el.
-
-A platform-service-nek csak egy kapcsolati karakterláncra van szüksége, ezért egy menedzselt PostgreSQL-szolgáltatással, például az Azure Database for PostgreSQL Flexible Serverrel is kódváltozás nélkül működne. Ekkor az inicializáló szkript helyett a telepítésnek kellene létrehoznia az adatbázist és a felhasználót.
 
 #### 2.2.7 Redis (a futó játszmák tárolója)
 
-- **Célja:**  
-  A platform ultra-alacsony késleltetésű, memóriában futó kulcs-érték adattára a futó mérkőzések, sakkóra-határidők, játékos-státuszok, párosítási várósor és a tranzakciós outbox események tárolására.
+Célja a folyamatban lévő játszmák gyorsan és atomi műveletekkel elérhető tárolása. Itt vannak a futó játszmák, a felhasználók állapota, a párosítási sor, az órák határideje és a még el nem küldött események. Egyetlen használója a game-service.
 
-- **Felelősségei:**
-  - **Gyors állapotkiszolgálás:** Valós idejű játékmenet támogatása ezredmásodperc alatti válaszidővel.
-  - **Állapotmentesség biztosítása:** A `game-service` processzei nem tárolnak játszmaállapotot, így bármely példány hozzáférhet bármely játszmához.
-  - **Atomi műveletvégrehajtás:** Összetett állapotátmenetek (lépés, óralevonás, zárás, outboxba írás) végrehajtása zárolásmentes Lua szkriptekkel.
-  - **Outbox puffer:** Befejezett partik átmeneti tárolása a megerősített RabbitMQ feladásig.
+A választott technológia a Redis 8.8 a hivatalos Alpine-alapú konténerképből, egyetlen példányban. A memóriában tárol, így egy lépés mentése ezredmásodpercek alatt lezajlik, a Lua-szkriptjei több kulcsot is atomi módon módosítanak, a Sorted Set típusa pedig hatékonyan megadja a lejárt határidőket.
 
-- **Ki használja:**  
-  Kizárólag a `game-service` éri el a dedikált `redis` Docker-hálózaton keresztül.
+Az elvetett alternatívák közül a game-service memóriájában tartott állapot kizárná a több példányt, és egy újraindulás minden futó játszmát elvesztene. A PostgreSQL-t a minden lépésnél szükséges írások és sorzárolások feleslegesen terhelnék.
 
-- **Miért ezt választottuk és elvetett alternatívák:**
-  - **Redis:** Memóriában tárol, és támogatja az atomi Lua szkripteket és a komplex adatstruktúrákat (Sorted Set órahatáridőkhöz).
-  - *Elvetett alternatíva – Node.js belső memória:* Ellehetetlenítené a horizontális skálázást, és konténer-újrainduláskor az összes futó parti elveszne.
-  - *Elvetett alternatíva – PostgreSQL:* A folyamatos másodpercenkénti óra- és lépésfrissítések lemezre írása és sorzárolása túlterhelné a relációs adatbázist.
+A konfigurációja a következő.
 
-- **Konfiguráció és megbízhatóság:**
-  - **Kép:** `redis:8.8-alpine`.
-  - **Tartósság:** AOF (`appendonly yes`) perzisztencia dedikált köteten (`redis-data:/data`), így újrainduláskor a partik és az outbox események helyreállnak.
-  - **Biztonság (ACL):** A jelszó nélküli `default` felhasználó tiltva (`--user default off`); a `game-service` felhasználó nem ér el adminisztratív és veszélyes parancsokat (`+@all -@admin -@dangerous`).
-  - **Éles környezet:** Konténerként fut a közös Azure VM-en, elkerülve a drága menedzselt felhős szolgáltatásokat.
+- Az AOF-perzisztencia be van kapcsolva, így a Redis minden módosítást egy naplófájlba is kiír.
+- A jelszó nélküli `default` felhasználó le van tiltva. A game-service saját felhasználója minden kulcsot elér, de az adminisztratív és a veszélyes parancsokat nem futtathatja.
 
-- **Megjelenés a kódban:**  
-  A `game-service/src/redis/redis.service.ts` (`RedisService`) kezeli a kapcsolatot a `@redis/client` csomagon keresztül. Integrációs tesztjei valós konténer ellen futnak (Testcontainers).
+A beállításai az infra repó `compose.yaml` fájljában vannak.
 
 #### 2.2.8 RabbitMQ (üzenetközvetítő)
 
-- **Célja:**  
-  A mikroszolgáltatások közötti megbízható, aszinkron üzenetbróker. Célja a befejezett játszmák laza csatolású, garantált átadása a `game-service` és a perzisztenciát végző `platform-service` között.
+Célja, hogy a befejezett játszmák eseményeit megbízhatóan eljuttassa a game-service-től a platform-service-hez. A game-service a `game.events` tartós topic exchange-re küldi az eseményeket `game.finished` routing key-jel, ahonnan a platform-service saját, tartós `platform.game-finished` sorába kerülnek.
 
-- **Felelősségei:**
-  - **Szétcsatolás (Decoupling):** A `game-service` azonnal lezárhatja a partit, függetlenül attól, hogy a `platform-service` épp elérhető-e.
-  - **Kézbesítési garancia (At-Least-Once):** Garantálja, hogy egyetlen befejezett parti sem vész el hálózati kiesés vagy újraindulás esetén sem.
-  - **Útválasztás (Routing):** Rugalmas topic exchange alapú eseményelosztás.
+A választott technológia a RabbitMQ 4.4 a hivatalos, webes felügyeleti felülettel ellátott Alpine-alapú konténerképből, egyetlen példányban. Kiforrott üzenetközvetítő, a quorum queue típusú sorai tartósak, a kézbesítési korlátot, a késleltetett újrakézbesítést és a hibás üzenetek továbbítását beépítve kezelik, a felügyeleti felületén pedig a sorok és az üzenetek fejlesztés közben is megnézhetők.
 
-- **Ki használja:**  
-  A `game-service` publikálja a partikat, a `platform-service` fogyasztja őket a belső `rabbitmq` hálózaton.
+Az elvetett alternatívák közül az Apache Kafka visszajátszható eseményfolyamokra készült, ami ehhez a feladathoz feleslegesen összetett és erőforrásigényes. A Redis Streamshez nem kellett volna új komponens, de akkor a platform-service a game-service saját Redis-tárolójához kapcsolódna, és az újrakézbesítést és a hibás üzenetek kezelését kézzel kellene megírni.
 
-- **Miért ezt választottuk és elvetett alternatívák:**
-  - **RabbitMQ:** Kiforrott üzenetsor beépített menedzsment felülettel és replikált naplózású Quorum Queue mechanizmussal.
-  - *Elvetett alternatíva – Szinkron REST hívás:* Szoros csatolást hozna létre; a `platform-service` hibája vagy lassulása blokkolná a játszma lezárását.
-  - *Elvetett alternatíva – Apache Kafka:* Feleslegesen komplex és erőforrásigényes; visszajátszható eseménystreamek helyett csak megbízható feladatra van szükség.
-  - *Elvetett alternatíva – Redis Streams:* A hibás üzenetek sorát (DLQ) és a kézbesítési korlátot kézzel kellene megvalósítani, és sértené az adatbázis-per-szolgáltatás elvet.
+A konfigurációja a következő.
 
-- **Sorok és kézbesítési mechanizmus:**
-  - **Exchange & Sor:** `game.events` (tartós topic exchange, `game.finished` kulcs) ➔ `platform.game-finished` (tartós Quorum Queue).
-  - **Kézbesítési garanciák:**
-    - *Feladó:* *Publisher Confirms* és `mandatory` flag; az esemény csak a bróker sikeres lemezre mentése után törlődik az outboxból.
-    - *Fogyasztó:* Manuális nyugtázás (*manual ack*), kizárólag a sikeres PostgreSQL tranzakció (commit) után.
-    - *Idempotencia:* Az esemény UUID-ja alapján a fogyasztó kiszűri az újrapróbálkozásokból adódó duplikátumokat.
-    - *Hibakezelés (Dead-Letter):* 20 sikertelen próbálkozás után a policy automatikusan a `platform.game-finished.dlx` dead-letter exchange-re irányítja az üzenetet.
+- A `platform.game-finished` sor házirendje 20 sikertelen kézbesítés után a `platform.game-finished.dlx` exchange-en keresztül a `platform.game-finished.dlq` sorba teszi az üzenetet. A visszaadott üzeneteket 5 másodperctől 60 másodpercig növekvő késleltetéssel kézbesíti újra.
+- Minden szolgáltatás saját felhasználóval kapcsolódik. A game-service csak a `game.` kezdetű, a platform-service csak a `platform.` kezdetű erőforrásokat kezelheti, és a `game.events` exchange-et olvashatja.
 
-- **Konfiguráció és jogosultságok:**
-  - **Kép és portok:** `rabbitmq:4.4-management-alpine` (belső AMQP: 5672, menedzsment: 15672).
-  - **Jogosultságok:** Névtér-szeparáció: `game-service` csak `game.*` erőforrásokat, a `platform-service` csak `platform.*` erőforrásokat és a `game.events` olvasását éri el.
-  - **Éles környezet:** Konténerként fut a virtuális gépen, perzisztens kötettel (`rabbitmq-data:/var/lib/rabbitmq`).
-
-- **Megjelenés a kódban:**  
-  Feladói oldalon az `OutboxPublisher` (`amqplib`), fogadói oldalon a `platform-service` háttér-fogyasztója (`GameFinishedConsumer`) valósítja meg. Konfiguráció: `infra/rabbitmq/rabbitmq.conf` és `definitions.json`.
+A felhasználókat az infra repó `rabbitmq/rabbitmq.conf`, a házirendeket a `rabbitmq/definitions.json` fájlja adja meg, amelyet a RabbitMQ minden induláskor betölt.
 
 ### 2.3 Szolgáltatások közötti kommunikáció és interfészek
 
@@ -616,11 +579,13 @@ Ez a fejezet azt írja le, hogy a rendszer komponensei milyen interfészeken és
 | game-service | Redis | RESP | szinkron | a futó játszmák állapota, a párosítási sor és a még el nem küldött események |
 | platform-service | PostgreSQL | a PostgreSQL saját protokollja | szinkron | felhasználók, munkamenetek, játszmaelőzmények |
 
-A böngészőből érkező minden kapcsolat az API gatewayen keresztül megy. A szolgáltatások egymást a Docker Compose szolgáltatásnevén érik el, így külön szolgáltatásfelderítésre nincs szükség. A platform-service-nek nincs belső végpontja, a játszmákat csak a RabbitMQ-n keresztül kapja meg, így nem kell olyan hívót hitelesítenie, amely nem a gatewayen keresztül érkezik.
+A game-service szinkron HTTP-kéréssel kéri el a gépi lépést, mert a játszma a válasz nélkül nem folytatódhat. A befejezett játszmát viszont aszinkron üzenettel adja át, hogy az akkor is megmaradjon, ha a platform-service éppen nem fut. Egy szinkron hívásnál a platform-service kiesésekor a játszma nem kerülne mentésre, vagy a game-service-nek kellene újrapróbálkoznia.
+
+A szolgáltatások egymást a Docker Compose szolgáltatásnevén érik el, így külön szolgáltatásfelderítésre nincs szükség. A platform-service-nek nincs belső végpontja, a játszmákat csak a RabbitMQ-n keresztül kapja meg, így nem kell olyan hívót hitelesítenie, amely nem a gatewayen keresztül érkezik.
 
 #### 2.3.1 Szerződések
 
-A szolgáltatások három nyelven készülnek, és párhuzamosan fejlesztettük őket, ezért az interfészeiket szerződésalapon, design-first módon készítettük.
+A szolgáltatások három nyelven készülnek, és párhuzamosan fejlesztettük őket, ezért az interfészeiket design-first módon, gépileg olvasható szerződésekben írtuk le.
 
 | Szerződés | Interfész | Szolgáltató | Fogyasztó |
 |---|---|---|---|
@@ -634,19 +599,21 @@ A HTTP API-kat OpenAPI 3.1 [24], a Socket.IO-eseményeket és a RabbitMQ-üzenet
 
 Minden szerződés szemantikus verziót kap. Egy opcionális mező, esemény, végpont vagy felsorolásérték hozzáadása kompatibilis változás, mert az olvasó figyelmen kívül hagyja az ismeretlen mezőket, és hiba nélkül kezeli egy felsorolás ismeretlen értékét, ahogy a tolerant reader minta [27] javasolja. Minden kéréshez, válaszhoz és üzenethez tartozik példa a szerződésben. A szerződések közös adatkonvenciókat követnek, így ugyanaz a játszma ugyanúgy néz ki a Socket.IO-eseményekben, a RabbitMQ-üzenetben és a játszmaelőzmények API-jában. A mezők nevei camelCase formájúak, az időpontok RFC 3339 [28] szerinti UTC-időbélyegek, az időtartamok ezredmásodpercben értendők, az állást FEN-jelölés [29], a lépést pedig UCI-jelölés [30] írja le, például `e2e4`.
 
+A szerződések egy helyen és verziózva, az infra repóban vannak, ezért a három nyelven írt szolgáltatás ugyanabból a forrásból dolgozik, és egy szerződés változását az érintett szolgáltatások gazdái is látják. A szerződéseket a szolgáltatók saját repójában is tarthattuk volna, de akkor minden fogyasztónak egy másik szolgáltatás repójában kellene keresnie őket.
+
 #### 2.3.2 A platform-service REST API-ja
 
 Célja, hogy a webes kliens elérje a fiókkezelést és a befejezett játszmákat. Egyetlen fogyasztója a frontend, ami a gatewayen keresztül, JSON-ban hívja.
 
-| Végpont | Leírás | Access token |
-|---|---|---|
-| `POST /api/auth/register` | regisztráció felhasználónévvel, e-mail-címmel és jelszóval, utána a felhasználó be is van jelentkezve | nem kell |
-| `POST /api/auth/login` | bejelentkezés felhasználónévvel és jelszóval | nem kell |
-| `POST /api/auth/refresh` | a refresh token cseréje és új access token kiadása | nem kell |
-| `POST /api/auth/logout` | a munkamenet visszavonása és a cookie-k törlése | nem kell |
-| `GET /api/users/me` | a bejelentkezett felhasználó azonosítója és neve | kötelező |
-| `GET /api/games` | a felhasználó befejezett játszmái lapozva, a legújabbal kezdve | kötelező |
-| `GET /api/games/{gameId}` | egy befejezett játszma a lépéseivel | kötelező |
+| Végpont | Leírás |
+|---|---|
+| `POST /api/auth/register` | regisztráció felhasználónévvel, e-mail-címmel és jelszóval, utána a felhasználó be is van jelentkezve |
+| `POST /api/auth/login` | bejelentkezés felhasználónévvel és jelszóval |
+| `POST /api/auth/refresh` | a refresh token cseréje és új access token kiadása |
+| `POST /api/auth/logout` | a munkamenet visszavonása és a cookie-k törlése |
+| `GET /api/users/me` | a bejelentkezett felhasználó azonosítója és neve |
+| `GET /api/games` | a felhasználó befejezett játszmái lapozva, a legújabbal kezdve |
+| `GET /api/games/{gameId}` | egy befejezett játszma a lépéseivel |
 
 A bejelentkezés, a regisztráció és a frissítés a tokeneket HttpOnly cookie-ban adja vissza. Ezekből a kliens nem tudja kiolvasni a felhasználót, ezért egy oldal betöltésekor a `GET /api/users/me` végpontról kérdezi le.
 
@@ -695,7 +662,7 @@ A szerver eseményei a következők.
 
 | Esemény | Mikor érkezik | Tartalom |
 |---|---|---|
-| `gameStarted` | egy új játszma kezdetekor | a játszma azonosítója, a két játékos, az időkontroll, a kezdés ideje, a lépések, az állás FEN-ben és a sakkóra |
+| `gameStarted` | egy új játszma kezdetekor | a játszma teljes állapota |
 | `moveMade` | minden elfogadott lépés után, a gépi lépéseket is beleértve | a játszma azonosítója, a lépés, az új állás FEN-ben és a sakkóra |
 | `gameEnded` | a játszma végén | a játszma azonosítója, az eredmény, a játszma végének oka és a sakkóra |
 
@@ -726,15 +693,15 @@ Célja, hogy a game-service megkapja a gépi ellenfél lépését egy adott áll
 
 *A `POST /moves` kérése és válasza*
 
-A hívás szinkron, mert a játszma a gépi lépés nélkül nem folytatódhat. A szerződés szerint a válasz 10 másodpercen belül megérkezik. Ugyanaz az állás bármikor újra lekérdezhető, így a hívó egy sikertelen kérést biztonságosan megismételhet, és a game-service ezt egyszer meg is teszi.
+A szerződés szerint a válasz 10 másodpercen belül megérkezik. Ugyanaz az állás bármikor újra lekérdezhető, így egy sikertelen kérés biztonságosan megismételhető.
 
-A 400-as válasz hibás kérést vagy szabálytalan állást, a 422-es azt jelzi, hogy a soron következő félnek nincs szabályos lépése, vagy a játékváltozat nem támogatott. Ezekre ugyanaz a kérés ugyanazt a választ kapná, ezért nem érdemes megismételni őket. Az 500-as válasz a motor hibáját jelzi. Ha az ismételt kérés is sikertelen, a játszma megszakad.
+A 400-as válasz hibás kérést vagy szabálytalan állást, a 422-es azt jelzi, hogy a soron következő félnek nincs szabályos lépése, vagy a játékváltozat nem támogatott. Ezekre ugyanaz a kérés ugyanazt a választ kapná. Az 500-as válasz a motor hibáját jelzi.
 
 Az API-nak nincs hitelesítése, és nem olvassa az identitásfejléceket. Az engine-service egy belső Docker-hálózaton van, amelyen csak a game-service éri el, a gatewaynek pedig nincs felé útvonala.
 
 #### 2.3.5 A befejezett játszma eseménye
 
-Célja, hogy a game-service minden befejezett játszmát átadjon a platform-service-nek akkor is, ha az éppen nem fut. Az esemény a `game.events` topic exchange-re kerül `game.finished` routing key-jel, és a platform-service a saját `platform.game-finished` sorából fogadja. A gépi ellenfél elleni és a megszakadt játszmák is eseményt kapnak.
+Célja, hogy a game-service minden befejezett játszmát átadjon a platform-service-nek. A gépi ellenfél elleni és a megszakadt játszmák is eseményt kapnak.
 
 Az esemény egy közös borítékban utazik, amely az esemény azonosítójából, a verziót is tartalmazó típusából, a küldőből és az időpontból áll, a `data` mezőben pedig maga a befejezett játszma van a teljes lépéslistával.
 
@@ -761,265 +728,11 @@ Az esemény egy közös borítékban utazik, amely az esemény azonosítójábó
 
 *Egy `game.finished.v1` esemény, amelyben a világos mattal nyert*
 
-### 2.4 Telepítési diagram
-
-Ez a fejezet a rendszer fizikai nézetét mutatja be, vagyis azt, hogy az egyes komponensek hol futnak, és hálózati szinten mit érnek el. A szolgáltatások mindenhol konténerként futnak. A diagramok nyilai csak azt mutatják, melyik konténer melyiket éri el.
-
-#### 2.4.1 Helyi futtatás (Docker Compose)
-
-A teljes rendszert az infra repó `compose.yaml` fájlja írja le egyetlen Docker Compose projektként. Minden komponens egy konténer a saját képéből. A négy alkalmazáskomponens képe a GitHub Container Registryben van, a címkéjét az `.env` fájl adja meg, a gateway és az adattárolók pedig a hivatalos képekből futnak.
-
-| Konténer | Kép | Port a konténerben |
-|---|---|---|
-| envoy | `envoyproxy/envoy:v1.40-latest` | 8443 |
-| frontend | `ghcr.io/szoftarch-chess-platform/frontend` | 8080 |
-| platform-service | `ghcr.io/szoftarch-chess-platform/platform-service` | 8080 |
-| platform-migrations | a platform-service képe, a migrációs csomag a belépési pontja | nincs, egyszer fut le |
-| game-service | `ghcr.io/szoftarch-chess-platform/game-service` | 3001 |
-| engine-service | `ghcr.io/szoftarch-chess-platform/engine-service` | 8000 |
-| postgres | `postgres:18-alpine` | 5432 |
-| redis | `redis:8.8-alpine` | 6379 |
-| rabbitmq | `rabbitmq:4.4-management-alpine` | 5672 és a webes felügyeleti felület 15672 |
-
-A konténereket, a Docker-hálózatokat és a köteteket az alábbi ábra mutatja. A böngészőn kívül minden a Docker-gazdagépen fut, és a keretek egy-egy Docker-hálózatot jelölnek. Az adattárolók és az engine-service a saját hálózatukon vannak, és azok a szolgáltatások, amelyek nyila egy ilyen keretbe mutat, maguk is csatlakoznak az adott hálózathoz.
-
-```mermaid
-flowchart LR
-    browser(["Böngésző"])
-    port["a gazdagép 8443-as portja<br/>GATEWAY_PORT"]
-
-    subgraph defnet["default hálózat"]
-        envoy["envoy"]
-        frontend["frontend"]
-        platform["platform-service"]
-        game["game-service"]
-    end
-
-    subgraph pgnet["postgres hálózat"]
-        migrations["platform-migrations<br/>egyszer fut le"]
-        postgres[("postgres")]
-    end
-
-    subgraph mqnet["rabbitmq hálózat"]
-        rabbitmq[["rabbitmq"]]
-    end
-
-    subgraph redisnet["redis hálózat"]
-        redis[("redis")]
-    end
-
-    subgraph enginenet["engine hálózat, belső"]
-        engine["engine-service"]
-    end
-
-    pgdata[("postgres-data<br/>kötet")]
-    mqdata[("rabbitmq-data<br/>kötet")]
-    redisdata[("redis-data<br/>kötet")]
-
-    browser -->|"HTTPS, WSS"| port --> envoy
-    envoy --> frontend
-    envoy --> platform
-    envoy --> game
-    platform --> postgres
-    migrations --> postgres
-    platform --> rabbitmq
-    game --> rabbitmq
-    game --> redis
-    game --> engine
-    postgres --- pgdata
-    rabbitmq --- mqdata
-    redis --- redisdata
-```
-
-*A Compose projekt konténerei, hálózatai és kötetei*
-
-A gazdagépen csak a gateway nyit portot. A `GATEWAY_PORT` változóban megadott port, alapértelmezés szerint a 8443-as, a gateway konténerére mutat, így a rendszer helyben a https://localhost:8443 címen érhető el. A 8443-as port nem ütközik egy gépen már futó webszerverrel, és a rootless Docker is meg tudja nyitni, amely az 1024 alatti portokat alapértelmezés szerint nem.
-
-A konténerek csak azokhoz a Docker-hálózatokhoz csatlakoznak, amelyekre szükségük van [32].
-
-| Hálózat | Tagjai | Belső |
-|---|---|---|
-| default | envoy, frontend, platform-service, game-service | nem |
-| postgres | postgres, platform-service, platform-migrations | nem |
-| rabbitmq | rabbitmq, platform-service, game-service | nem |
-| redis | redis, game-service | nem |
-| engine | engine-service, game-service | igen |
-
-A szétválasztás a legkisebb jogosultság elvét követi. A peremen álló gateway és a frontend egyik adattárolót sem éri el, így egy hiba bennük nem teszi elérhetővé az adatokat. Egy adattárolót csak az azt használó szolgáltatások érnek el, így a szolgáltatásonkénti adatbázis elve hálózati szinten is érvényesül. Az engine-service egy belső hálózaton van, amelyből nincs kijárat a külvilág felé, és csak a game-service éri el. Az adattárolók hálózatai azért nem belsők, mert belső hálózatról a fejlesztői Compose fájl nem tudna portot megnyitni.
-
-Az adattárolók az adataikat névvel ellátott Docker-kötetekben tartják, így azok a konténerek újralétrehozása után is megmaradnak. A konfigurációs fájlokat és a kulcsokat a Compose csak olvashatóan csatolja az infra repóból.
-
-| Konténer | Csatolás | Tartalom |
-|---|---|---|
-| postgres | postgres-data kötet | az adatbázis adatai |
-| postgres | `postgres/init` | az adatbázist és a felhasználót létrehozó szkript |
-| redis | redis-data kötet | a futó játszmák és a még el nem küldött események |
-| rabbitmq | rabbitmq-data kötet | a sorok, az üzenetek és a felhasználók |
-| rabbitmq | `rabbitmq/rabbitmq.conf` és `rabbitmq/definitions.json` | a felhasználók, a jogosultságok és a sorok házirendjei |
-| envoy | `envoy/envoy.yaml`, `secrets/tls` és `secrets/jwt/jwks.json` | a konfiguráció, a TLS-tanúsítvány és a tokenek nyilvános kulcsa |
-| platform-service | `secrets/jwt/private-key.pem` | az access tokeneket aláíró titkos kulcs, csak ez a konténer kapja meg |
-
-A `secrets` mappa nincs verziókezelés alatt, a tartalmát a fejlesztői beállító szkript hozza létre.
-
-A Compose egy konténert csak akkor indít el, amikor azok a konténerek, amelyektől függ, már egészségesek. Az indulási sorrendet az alábbi ábra mutatja.
-
-```mermaid
-flowchart LR
-    envoy["envoy"]
-    frontend["frontend"]
-    platform["platform-service"]
-    game["game-service"]
-    migrations["platform-migrations"]
-    engine["engine-service"]
-    postgres[("postgres")]
-    rabbitmq[["rabbitmq"]]
-    redis[("redis")]
-
-    envoy --> frontend
-    envoy --> platform
-    envoy --> game
-    platform -->|"sikeresen lefutott"| migrations
-    platform --> postgres
-    platform --> rabbitmq
-    migrations --> postgres
-    game --> rabbitmq
-    game --> redis
-    game --> engine
-```
-
-*Az indulási sorrend. A nyíl a várakozó konténertől indul, és arra mutat, amelyet megvár. A felirat nélküli nyíl az egészséges állapotot várja meg.*
-
-Elsőként az adattárolók, az engine-service és a frontend indulnak el. A platform-migrations konténer megvárja, hogy a PostgreSQL egészséges legyen, lefuttatja a hiányzó migrációkat, majd kilép. A platform-service csak ennek sikeres lefutása után indul el, a game-service pedig akkor, amikor a Redis, a RabbitMQ és az engine-service egészséges. Utoljára a gateway indul el, amikor a mögötte lévő három szolgáltatás egészséges, így már az első kérést is ki tudja szolgálni.
-
-Minden konténernek van health checkje [33], amely a konténeren belül fut.
-
-| Konténer | Az ellenőrzés |
-|---|---|
-| envoy | a bash egy TCP-kapcsolaton lekéri az adminisztrációs felület `/ready` végpontját, mert a képben nincs curl és wget |
-| frontend | a `wget` lekéri a kezdőoldalt |
-| platform-service | a kép saját health probe programja lekéri a `/health/ready` végpontot, amely az adatbázist is ellenőrzi |
-| game-service | a `wget` lekéri a `/health` végpontot |
-| engine-service | egy Python-parancs lekéri a `/health` végpontot |
-| postgres | a `pg_isready` a konténeren belül, így csak az inicializáló szkriptek után sikeres |
-| redis | a `redis-cli` a game-service felhasználójával küld egy `PING` parancsot |
-| rabbitmq | az `nc` ellenőrzi, hogy az AMQP port fogad-e kapcsolatot |
-
-Indulás közben a Docker 2 másodpercenként ellenőriz, így a Compose azonnal észreveszi, ha egy konténer egészséges lett, utána pedig 30 másodpercenként. Egy ellenőrzés legfeljebb 5 másodpercig tarthat, és három egymás utáni sikertelen ellenőrzés után a konténer egészségtelennek számít.
-
-A `.env` fájl `COMPOSE_FILE` változója adja meg, hogy a `docker compose` parancsok melyik Compose fájlokat töltsék be. Alapértelmezés szerint ez a `compose.yaml` és a fejlesztői `compose.dev.yaml`. A fejlesztői fájl a szolgáltatások képét a szomszédos mappákba klónozott repókból építi, és megnyit néhány portot a 127.0.0.1 címen, amelyet csak a saját gép ér el.
-
-| Cím | Szolgáltatás |
-|---|---|
-| 127.0.0.1:5432 | PostgreSQL |
-| 127.0.0.1:5672 | a RabbitMQ AMQP portja |
-| 127.0.0.1:15672 | a RabbitMQ webes felügyeleti felülete |
-| 127.0.0.1:6379 | Redis |
-| 127.0.0.1:8000 | engine-service |
-
-#### 2.4.2 Éles környezet (Azure)
-
-A rendszer éles környezete a Microsoft Azure felhőben (*Sweden Central* régió) üzemel egyetlen dedikált `Standard_B2als_v2` Linux virtuális gépen. A kialakítás fő szempontja az **egyszerű, gyors és költséghatékony** megvalósítás volt a 100 USD-s *Azure for Students* hallgatói keretből. Az éles környezet ugyanazt a `compose.yaml` fájlt használja, mint a helyi futtatás.
-
-Nyilvános végpont: `https://chess7ed.swedencentral.cloudapp.azure.com`
-
-##### Telepítési topológia
-
-Az alábbi ábra a virtuális gép hálózati elérését és a rajta futó konténereket mutatja.
-
-```mermaid
-flowchart TD
-    client(["Böngésző"])
-    pip["Nyilvános IP-cím és DNS-név"]
-    nsg["Hálózati biztonsági csoport<br/>bejövő 443 és 22"]
-
-    subgraph vm["Standard_B2als_v2 virtuális gép, Docker Compose"]
-        envoy["envoy"]
-        frontend["frontend"]
-        platform["platform-service"]
-        game["game-service"]
-        engine["engine-service"]
-        postgres[("postgres")]
-        redis[("redis")]
-        rabbitmq[["rabbitmq"]]
-        volpg[("postgres-data")]
-        volredis[("redis-data")]
-        volmq[("rabbitmq-data")]
-    end
-
-    client -->|"HTTPS, 443"| pip --> nsg -->|"TCP, 443"| envoy
-    envoy --> frontend
-    envoy --> platform
-    envoy --> game
-    game --> engine
-    game --> redis
-    game --> rabbitmq
-    rabbitmq --> platform
-    platform --> postgres
-    postgres -.- volpg
-    redis -.- volredis
-    rabbitmq -.- volmq
-```
-
-*Az éles környezet az Azure Sweden Central régiójában, az rg-chess-platform erőforráscsoportban*
-
-##### Architekturális döntések
-
-1. **Futtatókörnyezet (Azure VM + Docker Compose):**
-   - **Választás:** Egyetlen `Standard_B2als_v2` Linux VM Docker Compose-zal.
-   - **Indoklás:** A menedzselt konténerplatformok (AKS, Container Apps) csomóponti díjai és külső SMB tárai gyorsan felemésztenék a 100 dolláros keretet; a B-sorozatú VM-en viszont a lokális `compose.yaml` módosítás nélkül, zéró többletköltséggel fut.
-
-2. **Konténerkép-nyilvántartás (Registry):**
-   - **Választás:** GitHub Container Registry (`ghcr.io/szoftarch-chess-platform/*:1.0.0`).
-   - **Indoklás:** Nyilvános csomagok esetén ingyenes, a meglévő GitHub környezethez kapcsolódik, elkerülve az Azure Container Registry (ACR) havi fix díját és jogosultságkezelését.
-
-3. **Adattárolók és üzenetsor (Helyi konténerek):**
-   - **Választás:** Konténerizált PostgreSQL, Redis és RabbitMQ helyi SSD kötetekkel (`postgres-data`, `redis-data`, `rabbitmq-data`).
-   - **Indoklás:** A menedzselt Azure PaaS adatbázisok havi 15-25 dolláros tételei néhány hónap alatt kimerítenék a keretet; a helyi konténerek zéró többletköltséggel, minimális késleltetéssel futnak.
-
-4. **API Gateway és Ingress:**
-   - **Választás:** Envoy Proxy konténerként a 443-as porton.
-   - **Indoklás:** Kiváltja a költséges Azure Application Gateway-t; közvetlenül támogatja a projekt egyedi WebSocket és JWT konfigurációját.
-
-5. **Frontend kiszolgálás:**
-   - **Választás:** Statikus React bundle Nginx konténerből az Envoy mögött.
-   - **Indoklás:** Azonos domain alatt fut az API-val, így elkerülhetők a külön szolgáltatások (pl. Static Web Apps) és a bonyolult cross-origin (CORS/cookie) konfigurációk.
-
-### 2.5 Hitelesítés és biztonság
-
-A hitelesítés célja, hogy csak bejelentkezett felhasználó érhesse el a védett API-kat és a saját élő játszmáját, miközben a böngészőben a tokenek JavaScriptből nem olvashatók. A tokeneket a platform-service állítja ki, a védett kérésekben pedig az Envoy gateway ellenőrzi őket. A platform-service és a game-service az így hitelesített felhasználó azonosítóját a gateway által beállított fejlécekből kapja. A rendszer a specifikáció Biztonság követelményét, vagyis a jelszavak biztonságos tárolását, a kliens- és szerveroldali bemenet-ellenőrzést, az SQL injection elleni védelmet és a HTTPS/WSS használatát az alábbi módon valósítja meg.
-
-#### 2.5.1 Bejelentkezés és tokenek
-
-Regisztrációkor vagy sikeres bejelentkezéskor a platform-service két tokent ad ki. Az access token egy ES256-tal aláírt JWT: a `sub` claim a felhasználó UUID v7 azonosítója, a `preferred_username` a felhasználóneve, az `iss` értéke `platform-service`, az `aud` értéke `chess-platform`, továbbá `iat` és `exp` időbélyeget tartalmaz. Érvényessége 15 perc.
-
-A második token egy 32 kriptográfiailag véletlen bájtból képzett, átlátszatlan refresh token. Hét napig érvényes, és a platform-service csak az SHA-256 hashét tárolja PostgreSQL-ben. Frissítéskor a szolgáltatás új refresh tokent ad ki és érvényteleníti az előzőt; az új token saját hét napos érvényességet kap, így az aktív munkamenet folyamatosan meghosszabbodik. A legfeljebb 10 másodperce lecserélt tokennel érkező párhuzamos vagy ismételt frissítést a szolgáltatás még elfogadja, hogy egy elveszett válasz ne léptesse ki a felhasználót. A régebben lecserélt token ismételt használata a teljes munkamenet visszavonását eredményezi.
-
-| Cookie | Tartalom | Biztonsági beállítások | Útvonal |
-|---|---|---|---|
-| `__Host-access-token` | 15 perces access token | `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, `Domain` nélkül | minden kérés, a WebSocket-kézfogás is |
-| `__Secure-refresh-token` | 7 napos refresh token | `HttpOnly`, `Secure`, `SameSite=Strict` | csak `/api/auth` |
-
-A `HttpOnly` miatt a kliensoldali JavaScript nem tudja kiolvasni a tokeneket; a böngésző automatikusan küldi őket. A `Secure` csak HTTPS-en engedi a cookie-k küldését. A frontend a Web Locks API-val böngészőfülek között is sorosítja a frissítést. Ha egy védett REST-kérés vagy WebSocket-kapcsolat access tokenje lejárt, a kliens egyszer frissít, majd megismétli a kérést vagy újranyitja a kapcsolatot. Sikertelen frissítéskor a felhasználónak újra be kell jelentkeznie. A hibás felhasználónév és jelszó azonos 401-es hibaüzenetet ad, így a bejelentkezési válasz nem árulja el, hogy melyik adat volt hibás.
-
-Kijelentkezéskor a platform-service visszavonja a refresh tokenhez tartozó teljes munkamenetet, a válasz pedig mindkét cookie-t törli; a frontend az élő WebSocket-kapcsolatot is bezárja. A már kiadott access token nem vonható vissza azonnal: a gateway a lejáratáig, legfeljebb 15 percig elfogadhatja. A rövid élettartam korlátozza ezt az időablakot.
-
-#### 2.5.2 Jelszavak, jogosultságok és bemenetek
-
-A fiókokat az ASP.NET Core Identity kezeli. A jelszót a beépített PasswordHasher V3 formátumban tárolja: PBKDF2, HMAC-SHA512, 128 bites véletlen só és 100 000 iteráció. A jelszó soha nem kerül adatbázisba olvasható formában. A felhasználónév 3–20 angol betűből, számból, `_` vagy `-` karakterből állhat; az e-mail-cím kötelező és legfeljebb 254 karakteres. Mindkettő egyedisége kis- és nagybetűtől független. A jelszó 8–128 Unicode kódpont lehet, összetételi szabályok nélkül. Az e-mail-címet a rendszer nem ellenőrzi, mert nem küld e-mailt.
-
-A frontend az űrlapokban előzetesen ellenőrzi a regisztráció és a bejelentkezés adatait, de ez csak felhasználói segítség: a platform-service minden bemenetet a FluentValidation segítségével ismét ellenőriz. Hibás bemenetnél mezőszintű, egységes ProblemDetails-válasz érkezik. A backend nem bízik a kliens által megadott felhasználói azonosítóban: azt az Envoy által ellenőrzött JWT-ből veszi, amelyből a gateway az identitásfejléceket állítja be. A felhasználóhoz kötött jogosultságokat – például, hogy egy játszma szereplője-e, illetve mely előzményeket kérdezheti le – az adott szolgáltatás ellenőrzi.
-
-Az ASP.NET Core Identity és az EF Core paraméterezett SQL-lekérdezésekkel éri el az adatbázist, ezért a felhasználói bemenet nem SQL-kódként kerül végrehajtásra. A felhasználónév és az e-mail egyediségét adatbázis-egyedi indexek is védik, párhuzamos regisztráció esetén is. A szolgáltatások szerződései és a szerveroldali validátorok határozzák meg az elfogadott bemeneti formátumot; a frontend validációja nem helyettesíti ezeket.
-
-#### 2.5.3 Hálózati és kérésbiztonság
-
-A böngésző és a rendszer között TLS védi a HTTPS- és WSS-kapcsolatot. Az Envoy zárja le a TLS-t, ellenőrzi az access tokent és a kérések originjét, és korlátozza a bejelentkezési kísérleteket. Az origin-ellenőrzés a `SameSite=Strict` cookie-beállítással együtt csökkenti a CSRF-kockázatot.
-
-### 2.6 Fő folyamatok
+### 2.4 Fő folyamatok
 
 Ez a fejezet a rendszer öt fő folyamatát mutatja be szekvenciadiagramokon. Az ábrák csak a komponensek közötti üzeneteket mutatják.
 
-#### 2.6.1 Bejelentkezés és hitelesített kérés
+#### 2.4.1 Bejelentkezés és hitelesített kérés
 
 ```mermaid
 sequenceDiagram
@@ -1051,9 +764,9 @@ sequenceDiagram
 
 *Bejelentkezés, hitelesített kérés és a tokenek frissítése*
 
-A regisztráció ugyanígy zajlik, csak előtte létrejön a fiók. A tokeneket a gateway ellenőrzi, a platform-service csak az identitásfejlécekből ismeri meg a felhasználót. Ha a frissítés is 401-et ad, a felhasználónak újra be kell jelentkeznie.
+A regisztráció ugyanígy zajlik, csak előtte létrejön a fiók.
 
-#### 2.6.2 Párosítás és élő játszma két játékos között
+#### 2.4.2 Párosítás és élő játszma két játékos között
 
 ```mermaid
 sequenceDiagram
@@ -1088,9 +801,9 @@ sequenceDiagram
 
 *Párosítás és élő játszma*
 
-A game-service a sorban legrégebben váró felhasználót párosítja az új jelentkezővel, és véletlenszerűen sorsolja a színeket. A Redis-műveletek atomiak, így két egyszerre érkező esemény sem hoz létre két játszmát, és egy elavult lépést sem fogad el. A lépés szabályosságáról mindig a game-service dönt.
+A game-service a sorban legrégebben váró felhasználót párosítja az új jelentkezővel, és véletlenszerűen sorsolja a színeket. A Redis-műveletek atomiak, így két egyszerre érkező esemény sem hoz létre két játszmát, és egy elavult lépést sem fogad el.
 
-#### 2.6.3 Játszma a gépi ellenfél ellen
+#### 2.4.3 Játszma a gépi ellenfél ellen
 
 ```mermaid
 sequenceDiagram
@@ -1112,18 +825,13 @@ sequenceDiagram
     EN-->>G: a gépi lépés
     G->>R: a gépi lépés mentése
     G-)U: moveMade
-
-    alt az ismételt kérés is sikertelen
-        G->>R: a játszma lezárása megszakadtként
-        G-)U: gameEnded
-    end
 ```
 
 *Játszma a gépi ellenfél ellen*
 
 A gépi lépést a game-service a felhasználó lépésének nyugtázása után, attól függetlenül kéri el, így a nyugta nem vár a motorra. Ha a gép világossal játszik, az első lépését rögtön a játszma kezdete után kéri. Ha a játszma közben véget ért, például feladással, a későn érkező gépi lépést eldobja.
 
-#### 2.6.4 A befejezett játszma átadása és mentése
+#### 2.4.4 A befejezett játszma átadása és mentése
 
 ```mermaid
 sequenceDiagram
@@ -1133,7 +841,7 @@ sequenceDiagram
     participant P as platform-service
     participant DB as PostgreSQL
 
-    G->>R: a játszma lezárása és az esemény az outboxba, egy tranzakcióban
+    G->>R: a játszma lezárása és az esemény az outboxba, egy atomi lépésben
     G->>MQ: game.finished.v1, mandatory jelzővel
     MQ-->>G: publisher confirm
     G->>R: az esemény törlése az outboxból
@@ -1141,21 +849,13 @@ sequenceDiagram
     MQ->>P: kézbesítés a platform.game-finished sorból
     P->>DB: a játszma mentése, ha még nincs feldolgozva
     P->>MQ: nyugtázás a tranzakció után
-
-    alt a broker nem érhető el, vagy nincs kötött sor
-        Note over G,R: Az esemény az outboxban marad, és a game-service később újraküldi.
-    else az esemény már fel van dolgozva
-        P->>MQ: nyugtázás változtatás nélkül
-    else az üzenet érvénytelen
-        MQ->>MQ: a platform.game-finished.dlq sorba kerül
-    end
 ```
 
 *A befejezett játszma útja a game-service-től az adatbázisig*
 
-A játszma lezárása és az esemény outboxba írása egy tranzakcióban történik, ez a transactional outbox minta [34], ezért egy lezárt játszma eseménye nem veszhet el. Az esemény csak a broker megerősítése után kerül ki az outboxból, a platform-service pedig csak a mentés után nyugtáz. Így a kézbesítés legalább egyszeri, és az ismételt kézbesítést a platform-service az esemény azonosítója alapján szűri ki.
+A game-service a játszma lezárását és az esemény outboxba írását egyetlen atomi lépésben végzi, ez a transactional outbox minta [32], ezért egy lezárt játszma eseménye nem veszhet el. Az esemény csak a broker megerősítése után kerül ki az outboxból, a platform-service pedig csak a mentés után nyugtáz. Így a kézbesítés legalább egyszeri, és az ismételt kézbesítést a platform-service az esemény azonosítója alapján szűri ki.
 
-#### 2.6.5 Játszmaelőzmények és visszajátszás
+#### 2.4.5 Játszmaelőzmények és visszajátszás
 
 ```mermaid
 sequenceDiagram
@@ -1180,9 +880,9 @@ sequenceDiagram
 
 A platform-service csak a bejelentkezett felhasználó játszmáit adja vissza, egy másik felhasználó játszmájára 404-et válaszol. A lépések UCI-jelöléssel érkeznek. A frontend a chess.js-sel visszajátssza őket, így lépésenként mutatja az állást a táblán, a lépéslistát pedig algebrai jelöléssel.
 
-### 2.7 A játszma állapotai
+### 2.5 Az élő játszma állapotai és szabályai
 
-A game-service kezeli a felhasználók várakozási és aktív játszmaállapotát, valamint a játszmák teljes életciklusát. Egy felhasználó egyszerre vagy szabad, vagy a párosításra vár, vagy egy játszmában vesz részt. A várósorba lépéskor, illetve AI-ellenfél indításakor a szolgáltatás ellenőrzi ezt az állapotot; a már várakozó vagy játszó felhasználó újabb ilyen kérést nem indíthat. Ha van várakozó ellenfél, a párosítás azonnal megtörténik, és mindkét játékos `gameStarted` eseményt kap. AI elleni játék is azonnal létrejön. A játékosok színe véletlenszerű.
+A game-service minden felhasználóról nyilvántartja, hogy szabad, a párosításra vár, vagy egy játszmában vesz részt. A már várakozó vagy játszó felhasználó nem állhat be újra a sorba, és nem indíthat játszmát a gépi ellenfél ellen. Az állapotokat és az átmeneteket az alábbi ábra mutatja.
 
 ```mermaid
 stateDiagram-v2
@@ -1196,38 +896,35 @@ stateDiagram-v2
     Szabad --> Jatszmaban: startBotGame, gameStarted
     Jatszmaban --> Jatszmaban: szabályos lépés, moveMade
     Jatszmaban --> Befejezett: matt, patt, döntetlen, feladás, időtúllépés vagy motorhiba
-    Befejezett --> Szabad: gameEnded, aktív állapot törlése
-    note right of Befejezett: A game.finished.v1 esemény a lezárással együtt az outboxba kerül, a továbbítása aszinkron.
+    Befejezett --> Szabad: gameEnded
 ```
 
 *Egy felhasználó állapotai a párosítástól a játszma végéig*
 
-Az aktív játszmában a game-service ellenőrzi a lépések szabályosságát és a soron következő játékost. Érvényes lépés után frissíti a pozíciót és az órát, majd `moveMade` eseményt küld a játékosok minden aktív kapcsolatának. AI ellen a game-service kéri a motor lépését; a motor válasza ugyanúgy a játszma állapotát módosító lépés. Újracsatlakozáskor a kliens a `getState` eseménnyel kérheti le, hogy várósorban van-e, illetve a folyamatban lévő játszma állapotát. A kapcsolat megszakadása önmagában nem fejezi be az aktív játszmát: a játékos visszacsatlakozhat, az órája pedig tovább fut. Ha a várakozó felhasználó utolsó kapcsolata is megszűnik, kikerül a sorból. Az aktív játszmából feladással lehet kilépni.
+A játszma a sakk szabályai szerint ér véget. Időtúllépéskor a soron lévő játékos veszít, kivéve, ha az ellenfelének csak királya, vagy királya és egyetlen futója vagy huszárja maradt, mert ekkor döntetlen az eredmény. A háromszori ismétlést és az ötvenlépéses szabályt a game-service automatikusan alkalmazza, a döntetlent a játékosoknak nem kell igényelniük.
 
-A játszma mattal, pattal, háromszori ismétlés, az 50 lépéses szabály vagy elégtelen anyag miatt döntetlennel, feladással vagy időtúllépéssel érhet véget. Ha a sakkmotor ismételt kérése is sikertelen, a játszma `aborted` eredménnyel, `engineFailure` okkal zárul. Időtúllépéskor a soron lévő játékos veszít; kivétel, ha az ellenfélnek csak királya, vagy királya és egy futója vagy huszárja maradt, mert ekkor döntetlen az eredmény. A platform automatikusan alkalmazza a háromszori ismétlés és az 50 lépés szabályát, külön játékosi igénylés nélkül. A lezárás oka a `gameEnded` eseményben jelenik meg: `checkmate`, `stalemate`, `threefoldRepetition`, `fiftyMoveRule`, `insufficientMaterial`, `resignation`, `timeout` vagy `engineFailure`.
+A sakkóra lépésenként nem ad többletidőt, és a gépi ellenfélnek nincs órája. A világos órája a kezdéskor indul, kivéve, ha a világossal a gép játszik, mert ilyenkor a felhasználó órája az első gépi lépés után indul. Két ember között minden lépés után a másik játékos órája jár. A gép elleni játszmában a motor gondolkodása alatt a felhasználó órája áll, és a gépi lépés rögzítésekor indul újra. Az időt a game-service méri, és egy óra lejártakor akkor is lezárja a játszmát, ha nem érkezik új esemény a kliensektől.
 
-A játszma szerveroldali sakkórája játékosonként 10 perc, lépésenkénti többletidő nélkül. A fehér órája indul el a kezdéskor, kivéve, ha a fehér a motor: ilyenkor az első motorlépés után indul a felhasználó órája. Két emberi játékos esetén minden lépés után a másik játékos órája fut. AI ellen a motor gondolkodási ideje alatt a felhasználó órája megáll, majd a motor lépésének rögzítésekor újraindul. A game-service számolja az eltelt időt, Redisben tárolja az óra állapotát és határidejét, és lejáratkor akkor is lezárja a játszmát, ha nem érkezik új kliensesemény. A lezáráskor a szolgáltatás értesíti a játékosokat `gameEnded` eseménnyel, és a `game.finished.v1` eseményt a játszma lezárásával együtt az outboxba írja; az outbox RabbitMQ-n keresztül továbbítja az eredményt a platform-service-nek, amely elmenti a játszmaelőzménybe.
-
-### 2.8 Adat- és adatbázisterv
+### 2.6 Adat- és adatbázisterv
 
 Ebben a fejezetben a rendszer által tárolt adatokat és azok adatbázisra történő leképzését ismertetjük. A hosszú távon megőrzendő adatok, vagyis a felhasználói fiókok, a munkamenetek és a befejezett játszmák a platform-service PostgreSQL-adatbázisában vannak. A folyamatban lévő játszmák állapota a game-service Redis-tárolójában van. A két tároló között nincs közvetlen kapcsolat, egy játszma a befejezésekor egy üzenettel kerül át a PostgreSQL-be.
 
-#### 2.8.1 Az adatbázis entitás-relációs diagramja
+#### 2.6.1 Az EF Core leképzései
 
-A platform-service az adatbázist az Entity Framework Core 10 objektum-relációs leképezőn és az Npgsql szolgáltatón keresztül éri el. A sémát a C#-osztályokból és az entitáskonfigurációkból az EF Core migrációi hozzák létre. A konténerképben a migrációk egy önállóan futtatható migrációs csomagban vannak, amelyet egy külön konténer futtat le a szolgáltatás indulása előtt.
+A sémát a C#-osztályokból és az entitáskonfigurációkból az EF Core migrációi hozzák létre, az entitások pedig az alábbi leképzéseket használják.
 
-Az entitások leírása előtt érdemes áttekinteni, milyen leképzéseket használunk.
-
-- Egy **entitástípus** egy táblának felel meg, és minden példánya egy sor. Az elsődleges kulcs mindenhol UUID, amelyet nem az adatbázis, hanem az alkalmazás állít elő 7-es verziójú UUID-ként [35]. Ez egy időbélyeggel kezdődik, így időrendben növekszik, az indexben jobb a lokalitása, mint egy véletlen UUID-nak, és már a beszúrás előtt ismert. A játszmák azonosítóját a game-service állítja elő a játszma kezdetekor.
+- Egy **entitástípus** egy táblának felel meg, és minden példánya egy sor. Az elsődleges kulcs mindenhol UUID, amelyet nem az adatbázis, hanem az alkalmazás állít elő 7-es verziójú UUID-ként [33]. Ez egy időbélyeggel kezdődik, így időrendben növekszik, az indexben jobb a lokalitása, mint egy véletlen UUID-nak, és már a beszúrás előtt ismert.
 - Egy **egy-több kapcsolat** az N oldalon lévő idegen kulccsal valósul meg. A munkamenet és a refresh tokenjei között a munkamenet oldalán egy gyűjtemény is van. A felhasználó és a munkamenetei között viszont csak az azonosító, mert a Domain nem ismeri az Identity felhasználótípusát. Mindkét kapcsolat kaszkádoltan töröl.
 - Egy **árnyéktulajdonság** szerepel az EF Core modelljében és az adatbázisban, de a C#-osztályban nem. Ilyen a refresh token `session_id` idegen kulcsa és a játszmát jelentő esemény `event_id` azonosítója, így ezek nem terhelik a Domain osztályait.
-- Egy **komplex típus** [36] kulcs és identitás nélküli értékobjektum, amelyet az EF Core a tulajdonos táblájának oszlopaiba képez le. Ilyen a játszma két játékosa és az időkontrollja, így egy játszma egyetlen sor marad.
+- Egy **komplex típus** [34] kulcs és identitás nélküli értékobjektum, amelyet az EF Core a tulajdonos táblájának oszlopaiba képez le. Ilyen a játszma két játékosa és az időkontrollja, így egy játszma egyetlen sor marad.
 - Egy **primitív gyűjtemény** szövegek listáját egyetlen PostgreSQL-tömboszlopba képezi le. Így tárolódnak egy játszma lépései egy `text[]` oszlopban, a lépések sorrendjében.
-- Egy **konkurenciatoken** olyan oszlop, amelynek a betöltött értékét az EF Core a módosítás feltételébe is beleírja. A refresh token `replaced_at` oszlopa ilyen, így két egyidejű frissítés közül csak az egyik tudja lecserélni ugyanazt a tokent.
+- Egy **konkurenciatoken** olyan oszlop, amelynek a betöltött értékét az EF Core a módosítás feltételébe is beleírja. A refresh token `replaced_at` oszlopa ilyen.
 - Az **elnevezési konvenció** minden táblát és oszlopot snake_case formában nevez el, például a `StartedAt` tulajdonságból `started_at` oszlop lesz.
 - Az **időpontok** `timestamptz`, vagyis `timestamp with time zone` oszlopokba kerülnek, mindig UTC szerint.
 
 Minden use case a végén egyetlen mentéssel véglegesíti a módosításait, így azok egy tranzakcióban kerülnek az adatbázisba, vagy egyáltalán nem. Egy regisztráció például a felhasználót, az első munkamenetét és annak refresh tokenjét egyszerre menti.
+
+#### 2.6.2 Az adatbázis entitás-relációs diagramja
 
 A teljes sémát az alábbi ábra mutatja. A PK az elsődleges kulcsot, az FK az idegen kulcsot, az UK az egyedi indexet jelöli.
 
@@ -1331,11 +1028,11 @@ Az indexek és a céljuk a következők. Ezeken kívül az Identity technikai t�
 | `ix_games_white_user_id` | `games.white_user_id` | nem | a felhasználó világossal játszott játszmái |
 | `ix_games_black_user_id` | `games.black_user_id` | nem | a felhasználó sötéttel játszott játszmái |
 
-A két utolsó indexet egy migráció SQL-paranccsal hozza létre, mert az EF Core 10 egy komplex típus tulajdonságára nem tud indexet tenni. A játszmalista a `white_user_id = @user OR black_user_id = @user` feltétellel kérdez, amelyet a PostgreSQL a két index bitmapjének egyesítésével válaszol meg [37]. Egy felhasználónak kevés játszmája van ahhoz, hogy az `ended_at` szerinti rendezés a memóriában is gyors legyen.
+A két utolsó indexet egy migráció SQL-paranccsal hozza létre, mert az EF Core 10 egy komplex típus tulajdonságára nem tud indexet tenni. A játszmalista a `white_user_id = @user OR black_user_id = @user` feltétellel kérdez, amelyet a PostgreSQL a két index bitmapjének egyesítésével válaszol meg [35]. Egy felhasználónak kevés játszmája van ahhoz, hogy az `ended_at` szerinti rendezés a memóriában is gyors legyen.
 
-#### 2.8.2 Entitások
+#### 2.6.3 A program objektummodellje
 
-A következő alfejezetek az egyes entitásokat írják le. Az adatmodell osztálydiagramját az alábbi ábra mutatja. A `PlatformUser` osztály az Infrastructure rétegben van, a többi a Domainben. A felhasználóra a munkamenet és a játékos is csak az azonosítójával hivatkozik.
+Az adatmodell osztálydiagramját az alábbi ábra mutatja. A `PlatformUser` osztály az Infrastructure rétegben van, a többi a Domainben. A felhasználóra a munkamenet és a játékos is csak az azonosítójával hivatkozik.
 
 ```mermaid
 classDiagram
@@ -1404,6 +1101,10 @@ classDiagram
 
 *Az adatmodell osztálydiagramja. Az aláhúzott metódusok statikusak.*
 
+#### 2.6.4 Entitások
+
+A következő részek az egyes entitásokat írják le.
+
 ##### Felhasználó entitás
 
 Célja egy felhasználói fiók adatainak tárolása, vagyis a felhasználónévé, az e-mail-címé és a jelszó hashéé.
@@ -1432,20 +1133,20 @@ A **tulajdonságait** az alábbi táblázat sorolja fel.
 | `LockoutEnabled` | `bool` | `boolean` |
 | `AccessFailedCount` | `int` | `integer` |
 
-- Az `Id` mező a felhasználó egyedi azonosítója, egy 7-es verziójú UUID, amelyet a platform-service a regisztrációkor oszt ki. Minden szolgáltatás ezzel hivatkozik a felhasználóra, ez kerül az access token `sub` claimjébe és a játszmák játékosaihoz is.
+- Az `Id` mező a felhasználó egyedi azonosítója, amelyet a platform-service a regisztrációkor oszt ki. Minden szolgáltatás ezzel hivatkozik a felhasználóra, ez kerül az access token `sub` claimjébe és a játszmák játékosaihoz is.
 - A `UserName` mező a felhasználónév, amellyel a felhasználó bejelentkezik, és amely a játszmákban megjelenik. Az oszlop hossza az Identity alapértelmezése, a szűkebb szabályt a validátor ellenőrzi.
 - A `NormalizedUserName` mező a felhasználónév nagybetűs alakja, amelyet az Identity állít elő. Az egyedi indexe miatt két felhasználónév a kis- és nagybetűktől függetlenül sem egyezhet, és a bejelentkezés is ezen keres.
-- Az `Email` mező az e-mail-cím, amely regisztrációkor kötelező. A rendszer nem ellenőrzi, mert nem küld e-mailt.
+- Az `Email` mező az e-mail-cím, amely regisztrációkor kötelező.
 - A `NormalizedEmail` mező az e-mail-cím nagybetűs alakja. Az Identity alapértelmezés szerint nem egyedi indexet tesz rá, ezt az entitáskonfiguráció teszi egyedivé, így két egyidejű regisztráció sem kaphatja meg ugyanazt a címet.
 - A `PasswordHash` mező a jelszó sózott PBKDF2-hashe az Identity formátumában. A hash a saját paramétereit is tárolja, így a paraméterek későbbi szigorítása után a régi hashek is ellenőrizhetők maradnak.
 - A `SecurityStamp` és a `ConcurrencyStamp` mezőt az Identity kezeli. Az utóbbi az EF Core konkurenciatokenje a felhasználó módosításaihoz.
-- Az `EmailConfirmed`, a `PhoneNumber`, a `PhoneNumberConfirmed`, a `TwoFactorEnabled`, a `LockoutEnd`, a `LockoutEnabled` és az `AccessFailedCount` mező az Identity része, a rendszer nem használja őket. Az e-mail-címet nem ellenőrizzük, telefonszám és kétlépcsős azonosítás nincs, a fiókok zárolása pedig ki van kapcsolva, mert különben bárki kizárhatna egy felhasználót a nevére beírt hibás jelszavakkal.
+- Az `EmailConfirmed`, a `PhoneNumber`, a `PhoneNumberConfirmed`, a `TwoFactorEnabled`, a `LockoutEnd`, a `LockoutEnabled` és az `AccessFailedCount` mező az Identity része, a rendszer nem használja őket. Az e-mail-címet nem ellenőrizzük, telefonszám és kétlépcsős azonosítás nincs, a fiókok zárolása pedig ki van kapcsolva.
 
 ##### Munkamenet entitás
 
 Célja egy regisztráció vagy bejelentkezés és az abból frissítésekkel származó refresh tokenek összefogása. Egy munkamenet egyetlen sor módosításával visszavonható, és a visszavont munkamenet egyik tokenje sem fogadható el többé.
 
-**Leképzése a kódban** a `Session` osztály a Domain rétegben. Egy új munkamenetet a `Start` metódus hoz létre az első refresh tokenjével. A `Refresh` metódus egy frissítésre ebben a sorrendben alkalmazza a szabályokat. Egy visszavont munkamenet és egy lejárt token nem ad új tokent. Egy még le nem cserélt tokent egy új token vált fel. Egy olyan token mellé, amelyet a rövid türelmi időn belül cseréltek le, szintén új token kerül, így két párhuzamos frissítés, például két böngészőfülről, nem zárja le a munkamenetet. Egy ennél régebben lecserélt token visszatérése lopásra utal, ezért visszavonja a munkamenetet. A `Revoke` metódust a kijelentkezés hívja.
+**Leképzése a kódban** a `Session` osztály a Domain rétegben. Egy új munkamenetet a `Start` metódus hoz létre az első refresh tokenjével, a frissítés szabályait a `Refresh` metódus alkalmazza, a `Revoke` metódust pedig a kijelentkezés hívja.
 
 **Leképzése az adatbázisban** a `sessions` tábla egy-egy sora.
 
@@ -1459,8 +1160,8 @@ A **tulajdonságait** az alábbi táblázat sorolja fel.
 | `RevokedAt` | `DateTimeOffset?` | `timestamptz` |
 | `RefreshTokens` | `RefreshToken` gyűjtemény | nincs oszlopa |
 
-- Az `Id` mező a munkamenet egyedi azonosítója, egy 7-es verziójú UUID, amelyet a Domain állít elő.
-- A `UserId` mező tárolja, hogy melyik felhasználóhoz tartozik a munkamenet. A felhasználó törlése a munkameneteit is törli.
+- Az `Id` mező a munkamenet egyedi azonosítója, amelyet a Domain állít elő.
+- A `UserId` mező tárolja, hogy melyik felhasználóhoz tartozik a munkamenet.
 - A `StartedAt` mező a regisztráció vagy a bejelentkezés időpontja.
 - A `RevokedAt` mező a visszavonás időpontja, amelyet a kijelentkezés vagy egy észlelt újrafelhasználás állít be. Amíg üres, a munkamenet érvényes.
 - A `RefreshTokens` mező a munkamenet refresh tokenjeinek gyűjteménye. Frissítéskor a szolgáltatás csak a bemutatott tokent tölti be a munkamenettel, mert egy aktív munkamenet sok tokent gyűjt össze.
@@ -1484,8 +1185,8 @@ A **tulajdonságait** az alábbi táblázat sorolja fel.
 | `ExpiresAt` | `DateTimeOffset` | `timestamptz`, index |
 | `ReplacedAt` | `DateTimeOffset?` | `timestamptz`, konkurenciatoken |
 
-- Az `Id` mező a token sorának egyedi azonosítója, egy 7-es verziójú UUID.
-- A `SessionId` árnyéktulajdonság tárolja, hogy melyik munkamenethez tartozik a token. A munkamenet törlése a tokenjeit is törli.
+- Az `Id` mező a token sorának egyedi azonosítója.
+- A `SessionId` árnyéktulajdonság tárolja, hogy melyik munkamenethez tartozik a token.
 - A `TokenHash` mező a token SHA-256 hashe. Maga a token egy hosszú véletlen érték, amely a böngésző egy HttpOnly cookie-jába kerül, így az adatbázis egy másolatából sem lehet érvényes tokent szerezni. Egy hosszú véletlen értéket nem lehet kitalálni, ezért elég egy gyors, só nélküli hash, és a szolgáltatás a tokent az egyedi index alapján találja meg.
 - Az `IssuedAt` mező a kiadás időpontja.
 - Az `ExpiresAt` mező a lejárat időpontja. Az indexét a háttérben rendszeresen futó takarítás használja, amely törli a lejárt tokeneket és azokat a munkameneteket, amelyeknek nem maradt érvényes tokenje.
@@ -1516,11 +1217,11 @@ A **tulajdonságait** az alábbi táblázat sorolja fel, a játékos és az idő
 | `StartedAt` | `DateTimeOffset` | `timestamptz` |
 | `EndedAt` | `DateTimeOffset` | `timestamptz` |
 
-- Az `Id` mező a játszma azonosítója, egy 7-es verziójú UUID, amelyet a game-service a játszma kezdetekor állít elő, így a platform-service-nek nem kell sajátot adnia.
+- Az `Id` mező a játszma azonosítója, amelyet a game-service a játszma kezdetekor állít elő, így a platform-service-nek nem kell sajátot adnia.
 - Az `EventId` árnyéktulajdonság annak az eseménynek az azonosítója, amely a játszmát jelentette. Az egyedi indexe és az elsődleges kulcs együtt biztosítja, hogy egy ismételten kézbesített esemény ne hozzon létre második játszmát, így nincs szükség külön táblára a feldolgozott üzeneteknek. A repository állítja be, így a Domain semmit sem tud az üzenetekről.
 - A `Variant` mező a játékváltozat, amelynek értéke jelenleg csak `standard` lehet.
 - A `Kind` mező a játékos fajtája, amely `user` vagy `bot` lehet. A `Player.Create` metódus csak a `user` fajtájú játékosnál tartja meg a felhasználói azonosítót, így a gépi ellenfél sosem tesz egy játszmát egy felhasználó előzményei közé.
-- A `UserId` mező a felhasználó azonosítója, a gépi ellenfélnél üres. Mindkét színnek saját indexe van, ezek adják egy felhasználó játszmalistáját.
+- A `UserId` mező a felhasználó azonosítója, a gépi ellenfélnél üres.
 - A `Name` mező a felhasználónév, a gépi ellenfélnél pedig `Stockfish bot`.
 - A `Result` mező az eredmény, amely `whiteWon`, `blackWon`, `draw` vagy `aborted` lehet. Egy megszakított játszmának nincs győztese.
 - A `Reason` mező a befejezés oka, amely `checkmate`, `resignation`, `timeout`, `stalemate`, `threefoldRepetition`, `fiftyMoveRule`, `insufficientMaterial` vagy `engineFailure` lehet.
@@ -1540,105 +1241,45 @@ Az ASP.NET Core Identity tárolói a felhasználókon kívül három további t�
 | `user_logins` | `IdentityUserLogin<Guid>` | `login_provider` és `provider_key` | `provider_display_name`, `user_id` |
 | `user_tokens` | `IdentityUserToken<Guid>` | `user_id`, `login_provider` és `name` | `value` |
 
-#### 2.8.3 A futó játszmák adatmodellje (Redis)
+#### 2.6.5 A futó játszmák adatmodellje (Redis)
 
-A `game-service` a folyamatban lévő játszmák, a játékosok foglaltsági állapotának, a párosítási várósornak és az outbox eseményeknek a tárolására egy dedikált Redis adatbázist használ.
+A game-service a következő kulcsokat használja a Redisben.
 
-##### A Redis kulcsok szerkezete és típusai
-
-A rendszer a következő kulcsstruktúrát használja a Redisben:
-
-| Kulcs formátum | Típus | Leírás és tartalom |
+| Kulcs | Típus | Tartalom |
 |---|---|---|
-| `user:status:<userId>` | String | A felhasználó aktuális státusza. Értéke `queue`, ha a várósorban áll, vagy `game:<gameId>`, ha aktív játszmában van. Ha a játékos szabad, a kulcs nem létezik. |
-| `queue:players` | List | A véletlen ellenfélre váró játékos `UserPlayer` objektuma JSON formátumban: `{ kind: 'user', userId: string, name: string }`. Mivel a párosítás azonnali, a lista hossza legfeljebb 1. |
-| `game:<gameId>` | String (JSON) | A futó játszma teljes pillanatnyi állapota JSON-ként szerializálva (játékosok, FEN állás, UCI lépéstörténet, sakkórák, utolsó lépés időbélyege). |
-| `game:deadlines` | Sorted Set | A játszmák aktuális lépési határideje. Elem: `<gameId>:<color>` (a soron következő fél), Pontszám (Score): az abszolút lejárati időpont Unix időbélyegként milliszekundumban. |
-| `outbox:events` | List | A befejezett partik `game.finished.v1` eseményeit tartalmazó FIFO lista, ahonnan a háttérfolyamat aszinkron publikál a RabbitMQ felé. |
+| `user:status:<userId>` | String | A felhasználó állapota. Értéke `queue`, ha a sorban vár, vagy `game:<gameId>`, ha játszik. Szabad felhasználónál a kulcs nem létezik. |
+| `queue:players` | List | A véletlen ellenfélre váró játékos JSON-ként, a felhasználó azonosítójával és nevével. Mivel a párosítás azonnali, a lista legfeljebb egy elemű. |
+| `game:<gameId>` | String | A futó játszma teljes állapota JSON-ként. |
+| `game:deadlines` | Sorted Set | A játszmák határideje. Egy elem `<gameId>:<color>` alakú, vagyis a játszmát és a soron következő színt adja meg, a pontszáma pedig a lejárat időpontja Unix-időbélyegként, ezredmásodpercben. |
+| `outbox:events` | List | A befejezett játszmák még el nem küldött `game.finished.v1` eseményei a keletkezésük sorrendjében. |
 
-##### A kulcsok belső adatstruktúrája
+A játszma állapota a szerződés `GameState` sémájának JSON-alakja, kiegészítve az utolsó lépés időpontjával. A mezőit az alábbi táblázat sorolja fel. A soron következő fél színét a rendszer nem tárolja külön mezőben, hanem a FEN-ből olvassa ki.
 
-- **A játszma állapota (`game:<gameId>`):**  
-  A kulcs értéke a szerződés szerinti `ExtendedGameState` JSON reprezentációja:
-  ```json
-  {
-    "gameId": "0193c2b4-7d3e-7c2a-9f1e-3b5a6c7d8e9f",
-    "variant": "standard",
-    "white": { "kind": "user", "userId": "0193c2b4-0001-7000-8000-000000000001", "name": "alice" },
-    "black": { "kind": "user", "userId": "0193c2b4-0002-7000-8000-000000000002", "name": "bob" },
-    "fen": "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1",
-    "moves": ["e2e4"],
-    "clock": { "whiteMs": 598450, "blackMs": 600000, "running": "black" },
-    "timeControl": { "initialMs": 600000 },
-    "startedAt": "2026-11-26T16:00:00.000Z",
-    "lastMoveTimestamp": 1732636801550
-  }
-  ```
-  *(Megjegyzés: A soron következő játékos színét a rendszer nem redundáns mezőként tárolja, hanem közvetlenül a FEN rekord aktív fél jelöléséből képezi le futásidőben: `fen.split(' ')[1] === 'w' ? 'white' : 'black'`.)*
-
-- **A `game:<gameId>` JSON adatstruktúra tulajdonságai:**
-
-| Mezőnév | TypeScript típus | JSON típus | Leírás |
-|---|---|---|---|
-| `gameId` | `string` (UUID v7) | `string` | A játszma egyedi azonosítója (RFC 9562). |
-| `variant` | `'standard'` | `string` | A játékvariáns (jelenleg standard sakk). |
-| `white` | `Player` | `object` | A világos játékos adatai (lehet emberi játékos `UserPlayer` vagy gép `BotPlayer`). |
-| `black` | `Player` | `object` | A sötét játékos adatai (lehet emberi játékos `UserPlayer` vagy gép `BotPlayer`). |
-| `fen` | `string` (FEN) | `string` | Az aktuális táblaállás FEN (Forsyth–Edwards Notation) formátumban. |
-| `moves` | `string[]` (UCI) | `array[string]` | A mérkőzés során eddig megtett lépések UCI formátumban (pl. `["e2e4", "e7e5"]`). |
-| `clock` | `Clock` | `object` | Az órák hátralévő ideje (`whiteMs`, `blackMs`) és az épp ketyegő óra színe (`running`). |
-| `timeControl` | `TimeControl` | `object` | Időbeállítás: `initialMs` (alapértelmezetten 600 000 ms, azaz 10 perc). |
-| `startedAt` | `string` (ISO 8601) | `string` | A játszma kezdetének időbélyege UTC formátumban. |
-| `lastMoveTimestamp` | `number` | `number` | Az utolsó szabályos lépés beérkezésének Unix időbélyege (ms). |
-
-- **A határidők kezelése (`game:deadlines`):**  
-  A határidőket egy Sorted Set (`ZSET`) tárolja a bizonytalan kulcsonkénti TTL helyett:
-  - Humán játékosnál a pontszám a gondolkodási idő abszolút lejárata (`lastMoveTimestamp + clockMs`).
-  - Gépi ellenfélnél a bot kérésétől számított 35 másodperces biztonsági korlát (2 × 15s engine timeout + 5s Redis időtúllépés).
-  - A háttérfolyamat másodpercenként egyetlen `ZRANGE game:deadlines -inf <most> BYSCORE` lekérdezéssel azonosítja a lejárt partikat, determinisztikusan lezárva azokat.
-
-##### Atomi műveletek Lua szkriptekkel
-
-A több kulcsot érintő konzisztens műveletek atomi Lua szkriptként futnak le, amelyeket a kliens `EVALSHA` paranccsal hív meg:
-
-1. **Párosítás és várósor (`joinQueue`):**  
-   Atomi módon ellenőrzi a játékos foglaltságát (`user:status`). Ha szabad és a `queue:players` listában van várakozó, azonnal párosít, generálja a `game:<gameId>` kulcsot véletlen színsorsolással, beállítja mindkét játékos státuszát, és bejegyzi a kezdő határidőt a `game:deadlines` halmazba.
-2. **Lépés rögzítése (`makeMove` – Optimista egyidejűségkezelés):**  
-   A sakklogikát a Node.js processz futtatja (`chess.js`), a Lua szkript pedig Compare-And-Swap (CAS) ellenőrzést végez: megvizsgálja a tárolt lépésszámot (`#moves == storedMoveCount`). Egyezés esetén atomi módon frissíti a JSON állapotot és a következő játékos határidejét; ütközés esetén a hívó újraolvas, és összesen legfeljebb háromszor próbálkozik.
-3. **Játszma lezárása és Transactional Outbox:**  
-   Parti végén (matt, feladás, időtúllépés) a szkript egyetlen tranzakcióban törli a játékállapotot, a határidőt, felszabadítja a játékosok `user:status` bejegyzését, és hozzáadja a `game.finished.v1` eseményt az `outbox:events` listához, garantálva az adatvesztésmentes outbox működést.
-
-##### A RedisService által nyújtott interfész a felsőbb rétegek számára
-
-A `game-service`-ben a `RedisService` adathozzáférési rétege a következő kulcsfontosságú műveleteket biztosítja az üzleti réteg (`GameService`) felé:
-- `getUserStatus(userId)`: Felhasználó foglaltsági státuszának lekérdezése (`idle`, `queue` vagy `game`).
-- `peekQueue()`: A párosítási várósor legrégebben várakozó játékosának lekérdezése a sorból való kivétel nélkül.
-- `joinQueue(player, pairing?)`: Játékos sorba állítása, vagy – ha a `peekQueue` talált ellenfelet – az azonnali párosítás és játszmaindítás atomi CAS végrehajtása.
-- `leaveQueue(userId)`: Várakozó játékos kiléptetése a párosítási sorból.
-- `startGame(userId, game, deadline)`: Új játszma indítása és első határidejének bejegyzése (pl. bot elleni parti esetén).
-- `getGame(gameId)`: A játszma aktuális aggregátum állapotának lekérése.
-- `saveMove(game, storedMoveCount, deadline)`: Szabályos lépés és új határidő perzisztálása optimista lépésszám-ellenőrzéssel.
-- `finishGame(game, storedMoveCount, event)`: Parti lezárása, játékosok foglaltsági státuszának törlése és a `game.finished.v1` esemény atomi outboxba helyezése.
-- `getExpiredDeadlines(now)`: Az épp lejárt gondolkodási idők lekérdezése a Sorted Set-ből.
-- `claimDeadline(gameId, color, now, until)`: Gépi lépés határidejének atomi átütemezése újrapróbálkozás idejére (másik példány általi átvételhez).
-- `peekOutboxEvent()` / `removeOutboxEvent(json)`: Outbox esemény beolvasása, illetve pontos törlése a megerősített RabbitMQ közvetítés után.
-
-### 2.9 GUI-terv
-
-A felület hat oldalból áll, a feliratai angolok.
-
-| Útvonal | Oldal | Ki nyithatja meg |
+| Mező | TypeScript típus | Tartalom |
 |---|---|---|
-| `/login` | Bejelentkezés | vendég |
-| `/register` | Regisztráció | vendég |
-| `/` | Lobby | bejelentkezett felhasználó |
-| `/game` | Játszma | bejelentkezett felhasználó |
-| `/history` | Játszmaelőzmények | bejelentkezett felhasználó |
-| `/history/:gameId` | Visszajátszás | bejelentkezett felhasználó |
+| `gameId` | `string` | a játszma UUID v7 azonosítója |
+| `variant` | `'standard'` | a játékváltozat, jelenleg csak a hagyományos sakk |
+| `white`, `black` | `Player` | a világos és a sötét játékos, egy felhasználó vagy a gépi ellenfél |
+| `fen` | `string` | az aktuális állás FEN-jelöléssel |
+| `moves` | `string[]` | az eddigi lépések UCI-jelöléssel |
+| `clock` | `Clock` | a két játékos hátralévő ideje és az éppen járó óra színe |
+| `timeControl` | `TimeControl` | a kezdeti idő ezredmásodpercben, alapértelmezetten 600 000 |
+| `startedAt` | `string` | a játszma kezdete UTC-időbélyegként |
+| `lastMoveTimestamp` | `number` | az utolsó szabályos lépés időpontja Unix-időbélyegként, ezredmásodpercben |
 
-Minden oldal fejlécében a logó áll, bejelentkezés után pedig a Lobby és a History menüpont, a felhasználó neve és a kijelentkezés gombja is.
+A határidők azért vannak egy Sorted Setben, és nem kulcsonkénti lejárati időkben, mert így a game-service egyetlen `ZRANGE game:deadlines -inf <most> BYSCORE` lekérdezéssel megtalálja az összes lejárt határidőt. Emberi játékosnál a határidő az utolsó lépés időpontja és a játékos hátralévő idejének összege. A gépi lépés határideje a kérésétől számított 35 másodperc, vagyis a két 15 másodperces motorkérés és a Redis-parancsok 5 másodperces időkorlátjának összege. Ha a gépi lépés ennyi idő alatt sem kerül tárolásra, például mert a kérő példány leállt, egy példány atomi módon későbbre teszi a határidőt, és újra elkéri a lépést.
 
-#### 2.9.1 Navigáció és átirányítások
+A több kulcsot érintő műveletek atomi Lua-szkriptek, amelyeket a kliens `EVALSHA` paranccsal futtat.
+
+- A párosítás szkriptje ellenőrzi, hogy a felhasználó szabad-e, és ha a sorban vár valaki, egy lépésben létrehozza a játszmát, beállítja mindkét játékos állapotát, és bejegyzi az első határidőt.
+- A lépés szkriptje csak akkor menti az új állapotot és a következő határidőt, ha a tárolt lépésszám még az, amelyből a game-service a lépést kiszámította. Ütközéskor a game-service újraolvassa a játszmát, és összesen legfeljebb háromszor próbálkozik. Ez optimista konkurenciakezelés, a sakk szabályait pedig nem a szkript, hanem a game-service ellenőrzi.
+- A lezárás szkriptje egy lépésben törli a játszmát és a határidejét, felszabadítja a játékosokat, és az outboxba írja a `game.finished.v1` eseményt.
+
+### 2.7 GUI-terv
+
+A felület hat oldalból áll, a feliratai angolok. Minden oldal fejlécében a logó áll, bejelentkezés után pedig a Lobby és a History menüpont, a felhasználó neve és a kijelentkezés gombja is. A bejelentkezés, a regisztráció és a lobby bal oldalán díszítésként egy véletlenszerűen választott ismert megnyitás látható, a lobbyban a nevével együtt.
+
+#### 2.7.1 Navigáció és átirányítások
 
 - Vendéget a bejelentkezett felhasználóknak szóló oldalak a bejelentkezésre irányítják át, bejelentkezett felhasználót a bejelentkezés és a regisztráció a lobbyba.
 - Futó játszma esetén a lobby a játszma oldalára irányít át, futó játszma nélkül a játszma oldala a lobbyba.
@@ -1674,7 +1315,7 @@ flowchart LR
 
 *Navigáció az oldalak között. A fejléc menüpontjai minden bejelentkezett oldalról elérhetők, ezeket az ábra nem mutatja.*
 
-#### 2.9.2 Bejelentkezés és regisztráció
+#### 2.7.2 Bejelentkezés és regisztráció
 
 ![A regisztráció oldala](images/gui/register.png)
 
@@ -1684,17 +1325,17 @@ flowchart LR
 
 *A bejelentkezés oldala*
 
-A regisztrációs mezők alatt gépelés közben megjelennek a szabályok, és a felület jelzi, melyik teljesül. A felhasználónév 3–20 karakter, csak angol betű, számjegy, aláhúzás és kötőjel, a jelszó 8–128 karakter. A szerver hibái, például egy foglalt felhasználónév, a mező alatt jelennek meg. A sikeres regisztráció be is jelentkeztet. A bal oldali tábla díszítés, egy véletlenszerű ismert megnyitást mutat.
+A regisztrációs mezők alatt gépelés közben megjelennek a szabályok, és a felület jelzi, melyik teljesül. A szerver hibái, például egy foglalt felhasználónév, a mező alatt jelennek meg. A sikeres regisztráció be is jelentkeztet.
 
-#### 2.9.3 Lobby
+#### 2.7.3 Lobby
 
 ![A lobby](images/gui/lobby.png)
 
 *A lobby*
 
-A címkék a játszmák szabályait foglalják össze. A „Find an opponent” gomb a várósorba tesz, ahonnan a „Stop searching” gombbal lehet kilépni, a „Start the game” gomb a gépi ellenfél elleni játszmát indítja. A kártyák alatt a három legutóbbi játszma látható. A bal oldali táblán egy híres megnyitás látható a nevével, amelyet a felület minden látogatáskor véletlenszerűen választ.
+A címkék a játszmák szabályait foglalják össze. A „Find an opponent” gomb a várósorba tesz, ahonnan a „Stop searching” gombbal lehet kilépni, a „Start the game” gomb a gépi ellenfél elleni játszmát indítja. A kártyák alatt a három legutóbbi játszma látható.
 
-#### 2.9.4 Játszma
+#### 2.7.4 Játszma
 
 ![Játszma a gépi ellenfél ellen](images/gui/gameai.png)
 
@@ -1704,21 +1345,21 @@ A címkék a játszmák szabályait foglalják össze. A „Find an opponent” 
 
 *Élő játszma egy másik felhasználó ellen*
 
-A tábla mindig a felhasználó színe felől látszik. Lépni kattintással vagy a bábu áthúzásábal lehet. Gyalogátváltoztatáskor egy felugró ablakban kell kiválasztani a bábut. A jobb oldali kártyák a két játékost mutatják a színükkel és az órájukkal, a gépi ellenfélnél „No clock” felirattal. A „Resign” gombal megerősítés után feladható a játszma. A játszma végén egy eredménykártya jelenik meg, ahonnan a visszajátszásra vagy a lobbyba lehet lépni. Megszakadt kapcsolatnál figyelmeztető sáv jelenik meg.
+A tábla mindig a felhasználó színe felől látszik. Lépni kattintással vagy a bábu áthúzásával lehet. Gyalogátváltoztatáskor egy felugró ablakban kell kiválasztani a bábut. A jobb oldali kártyák a két játékost mutatják a színükkel és az órájukkal, a gépi ellenfélnél „No clock” felirattal. A „Resign” gombbal megerősítés után feladható a játszma. A játszma végén egy eredménykártya jelenik meg, ahonnan a visszajátszásra vagy a lobbyba lehet lépni. Megszakadt kapcsolatnál figyelmeztető sáv jelenik meg.
 
 ![A gyalogátváltoztatás ablaka](images/gui/promotion.png)
 
 *A gyalogátváltoztatás ablaka*
 
-#### 2.9.5 Játszmaelőzmények
+#### 2.7.5 Játszmaelőzmények
 
 ![A játszmaelőzmények](images/gui/history.png)
 
 *A játszmaelőzmények listája*
 
-A lista oldalanként 20 játszmát mutat időben visszamenőleg. Játszmánként látható az ellnfél, a játszma dátuma, eredménye és a játékos színe. Egy játszmára kattintva a annak visszajátszása nyílik meg.
+A lista oldalanként 20 játszmát mutat időben visszamenőleg. Játszmánként látható az ellenfél, a játszma dátuma, eredménye és a játékos színe. Egy játszmára kattintva annak visszajátszása nyílik meg.
 
-#### 2.9.6 Visszajátszás
+#### 2.7.6 Visszajátszás
 
 ![Egy játszma visszajátszása](images/gui/replay.png)
 
@@ -1726,143 +1367,323 @@ A lista oldalanként 20 játszmát mutat időben visszamenőleg. Játszmánként
 
 A lépéslistában egy lépésre kattintva a tábla az azutáni állást mutatja. A lépések között a gombokkal és a nyíl billentyűkkel is lehet lépkedni.
 
-#### 2.9.7 Témák
+#### 2.7.7 Témák
 
 ![A barna téma](images/gui/theme.png)
 
 *A lobby a barna témával*
 
-A jobb alsó sarokban lévő kapcsolóval a zöld és a barna téma között lehet váltani. A böngésző megjegyzi a választást.
+A jobb alsó sarokban lévő kapcsolóval a zöld és a barna téma között lehet váltani. A téma a felület mellett a sakktábla mezőinek színét is megváltoztatja, a választást pedig a böngésző megjegyzi.
+
+### 2.8 Telepítési diagram
+
+Ez a fejezet a rendszer fizikai nézetét mutatja be, vagyis azt, hogy az egyes komponensek hol futnak, és hálózati szinten mit érnek el. A szolgáltatások mindenhol konténerként futnak. A diagramok nyilai azt mutatják, melyik elem melyiket éri el.
+
+#### 2.8.1 Helyi futtatás (Docker Compose)
+
+A teljes rendszert az infra repó `compose.yaml` fájlja írja le egyetlen Docker Compose projektként. Minden komponens egy konténer a saját képéből. A négy alkalmazáskomponens képe a GitHub Container Registryben van, a címkéjét az `.env` fájl adja meg, a gateway és az adattárolók pedig a hivatalos képekből futnak.
+
+| Konténer | Kép | Port a konténerben |
+|---|---|---|
+| envoy | `envoyproxy/envoy:v1.40-latest` | 8443 |
+| frontend | `ghcr.io/szoftarch-chess-platform/frontend` | 8080 |
+| platform-service | `ghcr.io/szoftarch-chess-platform/platform-service` | 8080 |
+| platform-migrations | a platform-service képe, a migrációs csomag a belépési pontja | nincs, egyszer fut le |
+| game-service | `ghcr.io/szoftarch-chess-platform/game-service` | 3001 |
+| engine-service | `ghcr.io/szoftarch-chess-platform/engine-service` | 8000 |
+| postgres | `postgres:18-alpine` | 5432 |
+| redis | `redis:8.8-alpine` | 6379 |
+| rabbitmq | `rabbitmq:4.4-management-alpine` | 5672 és a webes felügyeleti felület 15672 |
+
+A konténereket, a Docker-hálózatokat és a köteteket az alábbi ábra mutatja. A böngészőn kívül minden a Docker-gazdagépen fut, és a keretek egy-egy Docker-hálózatot jelölnek. Az adattárolók és az engine-service a saját hálózatukon vannak, és azok a szolgáltatások, amelyek nyila egy ilyen keretbe mutat, maguk is csatlakoznak az adott hálózathoz.
+
+```mermaid
+flowchart LR
+    browser(["Böngésző"])
+    port["a gazdagép 8443-as portja<br/>GATEWAY_PORT"]
+
+    subgraph defnet["default hálózat"]
+        envoy["envoy"]
+        frontend["frontend"]
+        platform["platform-service"]
+        game["game-service"]
+    end
+
+    subgraph pgnet["postgres hálózat"]
+        migrations["platform-migrations<br/>egyszer fut le"]
+        postgres[("postgres")]
+    end
+
+    subgraph mqnet["rabbitmq hálózat"]
+        rabbitmq[["rabbitmq"]]
+    end
+
+    subgraph redisnet["redis hálózat"]
+        redis[("redis")]
+    end
+
+    subgraph enginenet["engine hálózat, belső"]
+        engine["engine-service"]
+    end
+
+    pgdata[("postgres-data<br/>kötet")]
+    mqdata[("rabbitmq-data<br/>kötet")]
+    redisdata[("redis-data<br/>kötet")]
+
+    browser -->|"HTTPS, WSS"| port --> envoy
+    envoy --> frontend
+    envoy --> platform
+    envoy --> game
+    platform --> postgres
+    migrations --> postgres
+    platform --> rabbitmq
+    game --> rabbitmq
+    game --> redis
+    game --> engine
+    postgres --- pgdata
+    rabbitmq --- mqdata
+    redis --- redisdata
+```
+
+*A Compose projekt konténerei, hálózatai és kötetei*
+
+A gazdagépen csak a gateway nyit portot. A `GATEWAY_PORT` változóban megadott port, alapértelmezés szerint a 8443-as, a gateway konténerére mutat, így a rendszer helyben a https://localhost:8443 címen érhető el. A 8443-as port nem ütközik egy gépen már futó webszerverrel, és a rootless Docker is meg tudja nyitni, amely az 1024 alatti portokat alapértelmezés szerint nem.
+
+A konténerek csak azokhoz a Docker-hálózatokhoz csatlakoznak, amelyekre szükségük van [36]. A szétválasztás a legkisebb jogosultság elvét követi. A peremen álló gateway és a frontend egyik adattárolót sem éri el, így egy hiba bennük nem teszi elérhetővé az adatokat. Egy adattárolót csak az azt használó szolgáltatások érnek el, így a szolgáltatásonkénti adatbázis elve hálózati szinten is érvényesül. Az engine-service egy belső hálózaton van, amelyből nincs kijárat a külvilág felé, és csak a game-service éri el. Az adattárolók hálózatai azért nem belsők, mert belső hálózatról a fejlesztői Compose fájl nem tudna portot megnyitni.
+
+Az adattárolók az adataikat névvel ellátott Docker-kötetekben tartják, így azok a konténerek újralétrehozása után is megmaradnak. A konfigurációs fájlokat és a kulcsokat a Compose csak olvashatóan csatolja az infra repóból.
+
+| Konténer | Csatolás | Tartalom |
+|---|---|---|
+| postgres | postgres-data kötet | az adatbázis adatai |
+| postgres | `postgres/init` | az adatbázist és a felhasználót létrehozó szkript |
+| redis | redis-data kötet | a futó játszmák és a még el nem küldött események |
+| rabbitmq | rabbitmq-data kötet | a sorok, az üzenetek és a felhasználók |
+| rabbitmq | `rabbitmq/rabbitmq.conf` és `rabbitmq/definitions.json` | a felhasználók, a jogosultságok és a sorok házirendjei |
+| envoy | `envoy/envoy.yaml`, `secrets/tls` és `secrets/jwt/jwks.json` | a konfiguráció, a TLS-tanúsítvány és a tokenek nyilvános kulcsa |
+| platform-service | `secrets/jwt/private-key.pem` | az access tokeneket aláíró titkos kulcs, csak ez a konténer kapja meg |
+
+A `secrets` mappa nincs verziókezelés alatt, a tartalmát a fejlesztői beállító szkript hozza létre.
+
+A Compose egy konténert csak akkor indít el, amikor azok a konténerek, amelyektől függ, már egészségesek. Az indulási sorrendet az alábbi ábra mutatja.
+
+```mermaid
+flowchart LR
+    envoy["envoy"]
+    frontend["frontend"]
+    platform["platform-service"]
+    game["game-service"]
+    migrations["platform-migrations"]
+    engine["engine-service"]
+    postgres[("postgres")]
+    rabbitmq[["rabbitmq"]]
+    redis[("redis")]
+
+    envoy --> frontend
+    envoy --> platform
+    envoy --> game
+    platform -->|"sikeresen lefutott"| migrations
+    platform --> postgres
+    platform --> rabbitmq
+    migrations --> postgres
+    game --> rabbitmq
+    game --> redis
+    game --> engine
+```
+
+*Az indulási sorrend. A nyíl a várakozó konténertől indul, és arra mutat, amelyet megvár. A felirat nélküli nyíl az egészséges állapotot várja meg.*
+
+Utoljára a gateway indul el, így már az első kérést is ki tudja szolgálni.
+
+Minden konténernek van health checkje [37], amely a konténeren belül fut.
+
+| Konténer | Az ellenőrzés |
+|---|---|
+| envoy | a bash egy TCP-kapcsolaton lekéri az adminisztrációs felület `/ready` végpontját, mert a képben nincs curl és wget |
+| frontend | a `wget` lekéri a kezdőoldalt |
+| platform-service | a kép saját health probe programja lekéri a `/health/ready` végpontot |
+| game-service | a `wget` lekéri a `/health` végpontot |
+| engine-service | egy Python-parancs lekéri a `/health` végpontot |
+| postgres | a `pg_isready` a konténeren belül, így csak az inicializáló szkriptek után sikeres |
+| redis | a `redis-cli` a game-service felhasználójával küld egy `PING` parancsot |
+| rabbitmq | az `nc` ellenőrzi, hogy az AMQP port fogad-e kapcsolatot |
+
+Indulás közben a Docker 2 másodpercenként ellenőriz, így a Compose azonnal észreveszi, ha egy konténer egészséges lett, utána pedig 30 másodpercenként. Egy ellenőrzés legfeljebb 5 másodpercig tarthat, és három egymás utáni sikertelen ellenőrzés után a konténer egészségtelennek számít.
+
+A `.env` fájl `COMPOSE_FILE` változója adja meg, hogy a `docker compose` parancsok melyik Compose fájlokat töltsék be. Alapértelmezés szerint ez a `compose.yaml` és a fejlesztői `compose.dev.yaml`. A fejlesztői fájl a szolgáltatások képét a szomszédos mappákba klónozott repókból építi, és az adattárolók, a RabbitMQ webes felügyeleti felülete és az engine-service portját a 127.0.0.1 címen is megnyitja, amelyet csak a saját gép ér el.
+
+#### 2.8.2 Éles környezet (Azure)
+
+A rendszer éles környezete a Microsoft Azure Sweden Central régiójában, egyetlen virtuális gépen fut, és a https://chess7ed.swedencentral.cloudapp.azure.com címen érhető el. A kialakítás fő szempontja az volt, hogy a rendszer egyszerűen és olcsón fusson a 100 dolláros Azure for Students hallgatói keretből.
+
+A gép egy burstable teljesítményű `Standard_B2als_v2` méretű Linux virtuális gép 2 AMD EPYC vCPU-val, 4 GiB memóriával és 4 GiB swap területtel, 30 GB SSD tárhellyel és Ubuntu 24.04 LTS operációs rendszerrel. A gépen a Docker Engine és a Docker Compose ugyanazt a `compose.yaml` fájlt futtatja, mint helyben, a GitHub Container Registryben kiadott 1.0.0-s képekkel. A hálózati biztonsági csoport csak a 443-as HTTPS-portot és az adminisztrációhoz a 22-es SSH-portot engedi be, a 443-as porton pedig az Envoy fogadja a forgalmat.
+
+```mermaid
+flowchart LR
+    client(["Böngésző"])
+    admin(["Üzemeltető"])
+    pip["<b>Nyilvános IP-cím</b><br/>chess7ed.swedencentral.cloudapp.azure.com"]
+    nsg["<b>Hálózati biztonsági csoport</b><br/>bejövő 443 és 22"]
+    ghcr["<b>GitHub Container Registry</b><br/>az 1.0.0-s képek"]
+
+    subgraph vm["Standard_B2als_v2 virtuális gép, Ubuntu 24.04 LTS"]
+        compose["<b>Docker Compose</b><br/>a helyi futtatással azonos<br/>konténerek, hálózatok és kötetek"]
+    end
+
+    client -->|"HTTPS, WSS"| pip
+    admin -->|"SSH"| pip
+    pip --> nsg
+    nsg -->|"443, a gateway"| compose
+    nsg -->|"22"| vm
+    compose -.->|"a képek letöltése"| ghcr
+```
+
+*Az éles környezet az Azure Sweden Central régiójában, az rg-chess-platform erőforráscsoportban*
+
+A menedzselt konténerplatformok, például az AKS vagy az Azure Container Apps díjai és a tartós kötetekhez szükséges külön tárolók gyorsan elfogyasztanák a keretet, egy B-sorozatú virtuális gépen viszont a `compose.yaml` módosítás nélkül, többletköltség nélkül fut. A képek a GitHub Container Registryben vannak, amely nyilvános csomagokra ingyenes, így az Azure Container Registry havi díja sem merül fel. Az adattárolók is a gépen futó konténerek a saját köteteikkel, mert a menedzselt Azure-adatbázisok havi 15–25 dolláros díja néhány hónap alatt elfogyasztaná a keretet. A gateway szerepét az Envoy tölti be, így nincs szükség a költséges Azure Application Gatewayre, és a frontend is az Envoy mögül, ugyanazon a címen fut, ezért külön statikus webhelyszolgáltatás sem kell.
+
+### 2.9 Hitelesítés és biztonság
+
+A hitelesítés célja, hogy csak bejelentkezett felhasználó érhesse el a védett API-kat és a saját élő játszmáját, miközben a böngészőben a tokenek JavaScriptből nem olvashatók. A tokeneket a platform-service állítja ki, az ellenőrzésüket, a kapcsolatok titkosítását, a CSRF elleni origin-ellenőrzést és a bejelentkezési kísérletek korlátozását pedig az API gateway végzi.
+
+#### 2.9.1 Bejelentkezés és tokenek
+
+Regisztrációkor vagy sikeres bejelentkezéskor a platform-service két tokent ad ki. Az access token egy ES256-tal aláírt, 15 percig érvényes JWT. A `sub` claimje a felhasználó azonosítója, a `preferred_username` claimje a felhasználóneve, az `iss` értéke `platform-service`, az `aud` értéke `chess-platform`, és `iat` és `exp` időbélyeget is tartalmaz.
+
+A refresh token 32 kriptográfiailag véletlen bájtból képzett, átlátszatlan érték, amely hét napig érvényes, és amelynek a platform-service csak az SHA-256 hashét tárolja. Frissítéskor a szolgáltatás új refresh tokent ad ki, és érvényteleníti az előzőt. Az új token ismét hét napig érvényes, így egy használt munkamenet folyamatosan meghosszabbodik. A legfeljebb 10 másodperce lecserélt tokennel érkező párhuzamos vagy ismételt frissítést a szolgáltatás még elfogadja, hogy egy elveszett válasz vagy két böngészőfül egyidejű frissítése ne léptesse ki a felhasználót. Egy ennél régebben lecserélt token visszatérése lopásra utal, ezért a szolgáltatás ilyenkor a teljes munkamenetet visszavonja.
+
+| Cookie | Tartalom | Biztonsági beállítások | Útvonal |
+|---|---|---|---|
+| `__Host-access-token` | 15 perces access token | `HttpOnly`, `Secure`, `SameSite=Strict`, `Path=/`, `Domain` nélkül | minden kérés, a WebSocket-kézfogás is |
+| `__Secure-refresh-token` | 7 napos refresh token | `HttpOnly`, `Secure`, `SameSite=Strict` | csak `/api/auth` |
+
+A `HttpOnly` miatt a kliensoldali JavaScript nem tudja kiolvasni a tokeneket, a böngésző pedig automatikusan küldi őket. A `Secure` csak HTTPS-en engedi a cookie-k küldését. Ha egy védett REST-kérés vagy egy WebSocket-kapcsolat access tokenje lejárt, a kliens egyszer frissít, majd megismétli a kérést vagy újranyitja a kapcsolatot. A frontend a Web Locks API-val a böngészőfülek között is sorosítja a frissítést. Sikertelen frissítés után a felhasználónak újra be kell jelentkeznie. A gateway egy WebSocket-kapcsolat tokenjét csak a kézfogáskor ellenőrzi, így egy már felépült kapcsolatot, például egy hosszú játszmáét, a token lejárata nem bont fel.
+
+Kijelentkezéskor a platform-service visszavonja a munkamenetet, a válasz törli mindkét cookie-t, a frontend pedig a WebSocket-kapcsolatot is bezárja. A már kiadott access token nem vonható vissza azonnal, a gateway a lejáratáig, legfeljebb 15 percig elfogadhatja, ezt az időablakot a rövid élettartam korlátozza. Hibás felhasználónév és hibás jelszó esetén ugyanaz a 401-es hibaüzenet érkezik, így a válasz nem árulja el, melyik adat volt hibás.
+
+#### 2.9.2 Jelszavak, jogosultságok és bemenetek
+
+A fiókokat az ASP.NET Core Identity kezeli. A jelszót a beépített `PasswordHasher` V3 formátumában tárolja, vagyis PBKDF2-vel, HMAC-SHA512-vel, 128 bites véletlen sóval és 100 000 iterációval, így a jelszó soha nem kerül olvasható formában az adatbázisba.
+
+A felhasználónév 3–20 angol betűből, számjegyből, aláhúzásból vagy kötőjelből állhat. Az e-mail-cím kötelező és legfeljebb 254 karakteres, de a rendszer nem ellenőrzi, mert nem küld e-mailt. A felhasználónév és az e-mail-cím egyedisége a kis- és nagybetűtől független. A jelszó 8–128 karakter lehet, összetételi szabályok nélkül.
+
+A frontend az űrlapokon előre ellenőrzi a regisztráció és a bejelentkezés adatait, de ez csak a felhasználó segítése, a platform-service minden bemenetet újra ellenőriz. A felhasználóhoz kötött jogosultságokat, például hogy egy játszma a felhasználóé-e, mindig az a szolgáltatás ellenőrzi, amelyik az adatot kezeli. Az ASP.NET Core Identity és az EF Core paraméterezett SQL-lekérdezésekkel éri el az adatbázist, ezért a felhasználói bemenet nem kerülhet SQL-kódként végrehajtásra.
 
 ### 2.10 Hibakezelés és hibatűrés
 
-Az elosztott, valós idejű működés során felmerülő hibák kezelésére az alábbi mechanizmusokat valósítottuk meg:
+A fejezet azt írja le, hogyan kezeli a rendszer a kapcsolatok, a szolgáltatások és az adattárolók kiesését, és hogyan jelzi a hibákat a kliensnek.
 
-#### 2.10.1 Klienskapcsolat megszakadása és oldal-újratöltés
-- **Probléma:** Hálózati ingadozás vagy a böngésző újratöltése (F5) játék közben.
-- **Megoldás:** A `game-service` a játszmák állapotát nem a memóriájában, hanem a Redisben tartja; újracsatlakozáskor a kliens egyetlen `getState` kéréssel lekéri a teljes játékállapotot a Redisből (aktuális FEN, lépések és a szerveridő alapján korrigált óraállás). A szerveroldali sakkóra tovább mér, így a 10 perces gondolkodási idő lejártakor a mérkőzés determinisztikusan időtúllépéssel (`timeout`) zárul.
+#### 2.10.1 Megszakadt kapcsolat és oldal-újratöltés
 
-#### 2.10.2 Párhuzamos munkamenetek (több böngészőfül)
-- **Probléma:** A felhasználó több lapon vagy eszközön lép be egyidejűleg.
-- **Megoldás:** Felhasználói szintű Socket.IO szobák (`user:<userId>`) alkalmazásával minden játék- és óraesemény szinkronban megjelenik valamennyi aktív fülön, és bármelyikről beküldött szabályos lépést elfogadja a rendszer. Kapcsolatbontáskor a játékos csak akkor kerül ki a várósorból, ha az utolsó aktív kapcsolata is megszűnt.
+A frontend minden kapcsolódáskor, így egy megszakadt kapcsolat helyreállása és az oldal újratöltése után is a `getState` eseménnyel kéri le a szerver állapotát. Így a játszma ott folytatódik, ahol abbamaradt, a szerver ideje szerint számolt sakkórával. A kapcsolat megszakadása nem fejezi be a játszmát, és a játékos órája a szerveren tovább jár, így ha nem tér vissza, a játszma időtúllépéssel zárul. A párosításra váró felhasználó viszont kikerül a sorból, amikor az utolsó kapcsolata is megszűnik.
 
-#### 2.10.3 Sakkmotor lassulása vagy hibája (AI játszma)
-- **Probléma:** A Stockfish motort futtató `engine-service` nem válaszol vagy túlterhelt.
-- **Megoldás:** Szigorú, 15 másodperces időkorlát (`REQUEST_TIMEOUT_MS = 15000`) és pontosan egy automatikus újrapróbálkozás. Második hiba esetén a parti nem ragad be: a rendszer `aborted` eredménnyel és `engineFailure` indoklással lezárja a mérkőzést, és elmenti az előzményekbe. A bot válaszideje alatt a játékos órája áll.
+#### 2.10.2 A sakkmotor lassulása vagy hibája
 
-#### 2.10.4 RabbitMQ vagy platform-service elérhetetlensége parti végén
-- **Probléma:** Befejezéskor az üzenetbróker vagy a háttéradatbázis nem elérhető.
-- **Megoldás (Transactional Outbox):** A parti lezárása és a `game.finished.v1` esemény Redisbe írása egyetlen atomi Lua szkriptben fut le, így a játékosok számára a parti azonnal lezárul. Amíg a RabbitMQ nem érhető el, az esemény az outboxban marad, és az `OutboxPublisher` a kapcsolat helyreállása után elküldi. Amíg a `platform-service` nem fut, az esemény a tartós `platform.game-finished` sorban várakozik.
+A game-service legfeljebb 15 másodpercig vár az engine-service válaszára, és egy sikertelen kérést egyszer megismétel, kivéve a 400-as és a 422-es választ. Ha az ismételt kérés is sikertelen, a játszma `aborted` eredménnyel és `engineFailure` okkal zárul, és ugyanúgy bekerül az előzmények közé, mint bármely más játszma, így egy hibás vagy túlterhelt motor miatt sem ragad be. Az engine-service egy foglalt motorra legfeljebb egy másodpercig vár, utána hibával válaszol, a leállt Stockfish-folyamatot pedig újraindítja, és megismétli a számítást.
 
-#### 2.10.5 game-service vagy Redis újraindulása
-- **Probléma:** Konténer-összeomlás vagy virtuális gép újraindulása.
-- **Megoldás:** A `game-service` a memóriájában nem tárol játszmaállapotot, ezért újraindulás után azonnal folytatni tudja a játszmákat. A Redis az AOF (`appendonly yes`) perzisztencia révén a dedikált kötetről (`redis-data`) helyreállítja az összes futó játszmát, határidőt és outbox eseményt.
+#### 2.10.3 A befejezett játszma átadásának hibái
 
-#### 2.10.6 Lejárt access token kezelése mérkőzés alatt
-- **Probléma:** A 15 perces JWT access token lejár egy elhúzódó játszma során.
-- **Megoldás:** A WebSocket kapcsolat hitelesítése a handshake fázisban történik az Envoy szintjén; a már felépült TCP kapcsolatot a token lejárata nem bontja fel. A REST kérésekhez a frontend a háttérben, a HTTP-only cookie-ban lévő refresh token segítségével észrevétlenül új tokent kér a `/api/auth/refresh` végponton.
+Mivel az esemény előbb az outboxba kerül, a játszma a játékosok számára akkor is azonnal lezárul, ha a RabbitMQ vagy a platform-service éppen nem érhető el. Az `OutboxPublisher` 1,5 másodpercenként megpróbálja elküldeni az outbox legrégebbi eseményét, és a `mandatory` jelző miatt egy olyan esemény is az outboxban marad, amelyhez még nincs kötött sor. Amíg a platform-service nem fut, az események a tartós sorban várnak.
 
-#### 2.10.7 Egységes hibakezelési formátum
-- **Probléma:** Különböző protokollok eltérő hibaválasz-struktúrái.
-- **Megoldás:** REST API hívásoknál az IETF RFC 9457 szabvány szerinti `application/problem+json` (`ProblemDetails`) formátumot használjuk. WebSocketen az esemény nyugtája a szerződésben rögzített hibakódot hoz, például `alreadyInGame`, `gameNotFound`, `notYourTurn`, `illegalMove`, `invalidPayload` vagy `internalError`. Ha a kód elavult nézetet jelez, a frontend újra lekéri a játszma állapotát, egyébként hibaüzenetet jelenít meg.
+A platform-service egyszerre egy üzenetet dolgoz fel. Egy érvénytelen üzenetet azonnal a hibás üzenetek sorába tesz. Egy átmeneti adatbázishiba miatt visszaadott üzenetet a broker 5 másodperc múlva kézbesíti újra, és ez nem számít bele a kézbesítési korlátba, így egy adatbázis-kiesés egyetlen játszmát sem juttat a hibás üzenetek közé. Minden más hiba beleszámít a korlátba, és a késleltetés 60 másodpercig nő, így egy tartósan hibás üzenet körülbelül negyedóra után kerül a hibás üzenetek sorába. Ha a brokerrel a kapcsolat megszakad, vagy induláskor nem érhető el, a platform-service rendszeresen újra kapcsolódik, és közben az API tovább működik.
 
----
+#### 2.10.4 A game-service vagy a Redis újraindulása
+
+A game-service a memóriájában nem tárol játszmaállapotot, így újraindulás után azonnal folytatja a játszmákat, a kliensek pedig újra kapcsolódnak. A Redis a saját újraindulása után az AOF-naplóból állítja vissza a futó játszmákat, a határidőket és az outbox eseményeit. Az alapértelmezett, másodpercenkénti lemezre írás miatt ilyenkor legfeljebb az utolsó másodperc módosításai veszhetnek el.
+
+#### 2.10.5 Elutasított események a kliensen
+
+A game-service egy esemény elutasításakor a nyugtában a szerződésben rögzített hibakódot adja vissza, egy hibás tartalmú eseményre például `invalidPayload`, egy váratlan hibára `internalError` kódot. Ha a kód azt jelzi, hogy a kliens nézete elavult, például mert a felhasználó egy másik böngészőfülön már lépett vagy beállt a sorba, a frontend a `getState` eseménnyel átveszi a szerver állapotát. Minden más esetben hibaüzenetet jelenít meg.
 
 ### 2.11 Skálázhatóság
 
-A mikroszolgáltatás-architektúra tervezésekor a horizontális bővíthetőség kulcsfontosságú szempont volt:
+A fejezet azt írja le, hogyan növelhető a rendszer kapacitása, és mekkora terhelést bír a jelenlegi telepítés.
 
-#### 2.11.1 Szolgáltatások horizontális skálázhatósága
-- **`engine-service` (Python / Stockfish):** Teljesen állapotmentes, CPU-intenzív szolgáltatás. Tetszőleges számú párhuzamos példányban futtatható egy belső terheléselosztó mögött.
-- **`platform-service` (ASP.NET Core):** Teljesen állapotmentes REST API. Az Envoy aszimmetrikus kulcspárral érvényesíti a tokeneket, a kérések bármelyik példányra eloszthatók, az adatbázis-kapcsolatokat beépített pool kezeli.
-- **`game-service` (NestJS):** Mivel a játszmaállapot a központi Redisben található, bármelyik példány kiszolgálhat bármelyik játszmát, a határidők ellenőrzését és az outbox továbbítását pedig bármelyik példány ütközésmentesen elvégezheti. Egy példány az eseményeit csak a hozzá csatlakozott klienseknek tudja elküldeni, ezért több példányhoz a Socket.IO Redis-adapterét is be kellene kötni, amely a példányok között továbbítja az eseményeket. Ez jelenleg nincs megvalósítva, így a game-service egy példányban fut.
+#### 2.11.1 A szolgáltatások horizontális skálázhatósága
+
+A platform-service és az engine-service állapotmentes, így több példányban is futhatnak. A gateway a Docker szolgáltatásnevét a szolgáltatás minden példányának címére feloldja, és a példányok között elosztja a kéréseket, a platform-service adatbázis-kapcsolatait pedig kapcsolatkészlet kezeli. Az engine-service több példánya egy terheléselosztó mögött futhat.
+
+A game-service bármelyik példánya kiszolgálhat bármelyik játszmát, mert a játszmák a Redisben vannak, a határidők ellenőrzését és az outbox továbbítását pedig bármelyik példány ütközés nélkül elvégezheti. Egy példány azonban az eseményeket csak a hozzá csatlakozott klienseknek tudja elküldeni, ezért több példányhoz a Socket.IO Redis-adapterét is be kellene kötni, amely a példányok között továbbítja az eseményeket. Ez jelenleg nincs megvalósítva, így a game-service egy példányban fut.
 
 #### 2.11.2 Szűk keresztmetszetek és kezelésük
-- **Sakkmotor CPU-terhelése:** Egy lépés számítása legfeljebb 8,5 másodpercig tart, és egy példány egyszerre csak egy lépést számol, így egy példány legfeljebb egy processzormagot foglal le.
-- **Adattárak terhelése:** A Redis egyszálú memóriamotorja >100 000 op/s áteresztőképességgel bír. A PostgreSQL adatbázist a játékmenet nem terheli: partinként mindössze egyetlen aszinkron mentés történik a legvégén.
+
+A legnagyobb erőforrásigényű komponens a sakkmotor. Egy engine-service-példány egyszerre csak egy lépést számol, így legfeljebb egy processzormagot foglal le, sok egyidejű gépi játszmához tehát több példány kell. A Redis memóriában dolgozik, és egy ilyen rendszer terhelésénél nagyságrendekkel több műveletet is kiszolgál. A PostgreSQL-t a játékmenet nem terheli, mert játszmánként csak egyetlen mentés történik, a játszma végén.
 
 #### 2.11.3 Kapacitástervezés a követelményspecifikációhoz
-A követelményspecifikáció **legalább 1 000 regisztrált felhasználó és 100 egyidejűleg futó aktív játszma** kiszolgálását írja elő. Becslésünk szerint ehhez a következő erőforrások kellenek.
-- **Memóriaigény:** 100 aktív játszma adatai a Redisben összesen kevesebb mint **1 MB** memóriát igényelnek (2–3 KB/parti).
-- **Hálózati átvitel:** 100 párhuzamos meccs átlagosan másodpercenként 30–50 lépést és kb. **100–150 kisméretű WebSocket keretet/mp** forgalmat generál, ami elhanyagolható sávszélességet igényel.
-- **Erőforrás-kihasználtság:** Ember-ember mérkőzések esetén a 2 vCPU-s, 4 GB RAM-os `Standard_B2als_v2` virtuális gép bőven elegendő ehhez. Terheléses mérést nem végeztünk, ezért ez is becslés.
+
+A követelményspecifikáció legalább 1 000 regisztrált felhasználó és 100 egyidejű aktív játszma kiszolgálását írja elő. Becslésünk szerint 100 aktív játszma állapota, játszmánként 2–3 KB-tal, 1 MB-nál kevesebb memóriát foglal a Redisben. A 100 játszma másodpercenként átlagosan 30–50 lépést és körülbelül 100–150 kis WebSocket-keretet jelent, ami elhanyagolható sávszélesség. Az 1 000 felhasználó és a játszmáik a PostgreSQL számára kis adatmennyiség, a játszmalista pedig az indexek miatt gyors marad. Két ember közötti játszmáknál ehhez az éles környezet egyetlen virtuális gépe is bőven elegendő, sok egyidejű gépi játszmához viszont több motorpéldány kellene. Terheléses mérést nem végeztünk, ezért ezek becslések.
 
 #### 2.11.4 Skálázás az éles felhőkörnyezetben
 
-Ha a terhelés kinőné az egyetlen virtuális gépet, a következő lépések jöhetnek szóba.
-
-- **Automatikus skálázás:** Egy Kubernetes-klaszteren, például az AKS-en az `engine-service` példányai processzorterhelés alapján, például 70% felett, automatikusan skálázhatók (HPA).
-- **Menedzselt szolgáltatások:** Az adattárolók menedzselt Azure-szolgáltatásokra cserélhetők, például az Azure Database for PostgreSQL-re és az Azure Managed Redisre, így a skálázásuk és a mentésük az Azure feladata lenne.
+Ha a terhelés kinőné az egyetlen virtuális gépet, a szolgáltatások egy Kubernetes-klaszterre, például az AKS-re költözhetnének, ahol az engine-service példányainak számát a processzorterhelés alapján a Horizontal Pod Autoscaler állítaná. Az adattárolók menedzselt Azure-szolgáltatásokra cserélhetők, például az Azure Database for PostgreSQL Flexible Serverre és az Azure Managed Redisre, így a skálázásuk és a mentésük az Azure feladata lenne. A platform-service-nek csak egy kapcsolati karakterlánc kell, így a PostgreSQL cseréje kódváltozás nélkül működne, de az inicializáló szkript helyett a telepítésnek kellene létrehoznia az adatbázist és a felhasználót.
 
 ### 2.12 A nem funkcionális követelmények teljesítése
 
-A követelményspecifikációban meghatározott nem funkcionális követelmények szervesen formálták a rendszer architektúráját és technológiaválasztását. Az alábbi táblázat összefoglalja a követelmények műszaki megvalósítását:
+Az alábbi táblázat a követelményspecifikáció nem funkcionális követelményeit és a teljesítésük módját foglalja össze.
 
-| Kategória | Követelmény | Specifikáció szerinti elvárás | Érintett komponensek | Építészeti megoldás és indoklás |
-|---|---|---|---|---|
-| **Funkcionalitás** | Biztonság | Jelszavak hashelt tárolása; bemenetek kliens- és szerveroldali validálása; SQL injection védelem; kizárólag titkosított HTTPS és WSS kommunikáció. | `envoy`, `platform-service`, `frontend`, `postgres` | **TLS terminálás:** az Envoy zárja le a TLS-t, a rendszer kívülről csak rajta keresztül érhető el.<br>**Jelszóbiztonság:** ASP.NET Identity PBKDF2 hashelés.<br>**SQL védelem:** EF Core paraméterezett lekérdezések.<br>**Hitelesítés:** ES256 aszimmetrikus JWT tokenek cookie-ban, Same-Origin és CSRF védelemmel. |
-| **Használhatóság** | Kezelhetőség | Intuitív és átlátható felület; logikus funkcióelrendezés; lépések egyszerű végrehajthatósága. | `frontend` | **Modern SPA:** React 19 és Chakra UI komponensekkel felépített reszponzív felület.<br>**Interaktív tábla:** A szabályos lépések kiemelése a kliensoldali `chess.js` validáció alapján. |
-| **Megbízhatóság** | Adatmentés | Minden befejezett parti eredményének és lépéstörténetének automatikus mentése; felhasználónként az utolsó 100 játszma tárolása. | `game-service`, `redis`, `rabbitmq`, `platform-service`, `postgres` | **Transactional Outbox:** Atomi Redis Lua szkript záráskor.<br>**Megbízható sor:** RabbitMQ Quorum Queue és publisher confirms.<br>**Perzisztens tárolás:** PostgreSQL indexelt séma a teljes UCI lépéslistával. |
-| **Teljesítmény** | Válaszidő | Általános kérések (profil, előzmények) kiszolgálása normál terhelés mellett legfeljebb 1,5 másodpercen belül. | `envoy`, `platform-service`, `postgres` | **Aszinkron I/O:** ASP.NET Core aszinkron vezérlők és lapozott EF Core lekérdezések.<br>**Gateway proxy:** Envoy azonnali belső továbbítása minimális overhead mellett. |
-| **Teljesítmény** | Valós idejű késleltetés | Élő játszma lépéseinek szinkronizálása WebSocketen keresztül legfeljebb 500 ms alatt. | `frontend`, `envoy`, `game-service`, `redis` | **Kizárólagos WebSocket:** Socket.IO közvetlen duplex csatorna polling nélkül.<br>**In-memory állapot:** Redis ezredmásodperc alatti Lua CAS műveletek; hálózati round-trip tipikusan 20–80 ms. |
-| **Teljesítmény** | Skálázhatóság | Legalább 1 000 regisztrált felhasználó és 100 egyidejű aktív játszma párhuzamos kiszolgálása. | Minden komponens | **Állapotmentes backend:** A `game-service` a futó játszmákat Redisben, a `platform-service` az adatait PostgreSQL-ben tartja; a CPU-igényes `engine-service` replikálható.<br>**Alacsony terhelés:** becslésünk szerint 100 futó meccs <1 MB Redis memóriát és csupán 30–50 lépés/mp forgalmat generál. |
-| **Támogathatóság** | Platformfüggőség | Teljes funkcionalitás Google Chrome-ban; kielégítő működés Firefox és Edge alatt. | `frontend` | **Szabványos webes technológiák:** Modern ECMAScript/TypeScript, HTML5 és W3C WebSocket API használata böngészőspecifikus függőségek nélkül. |
-| **Támogathatóság** | Bővíthetőség | Új játékmódokkal (pl. Chess960) való bővíthetőség minimális kódmódosítással. | `infra/contracts`, `game-service`, `engine-service`, `frontend` | **Szerződésalapú tervezés:** Az OpenAPI és AsyncAPI sémák explicit `variant` mezőt használnak, biztosítva a visszafelé kompatibilis bővíthetőséget. |
-| **Támogathatóság** | Hordozhatóság | A kiszolgáló komponensek konténerizált (Docker) környezetben legyenek futtathatók és konfigurálhatók. | Minden komponens, `infra` | **Egységes Docker Compose:** Docker-konténerképek, amelyek módosítás nélkül futtathatók fejlesztői gépen és az éles Azure virtuális gépen is. |
+| Követelmény | Teljesítés |
+|---|---|
+| Biztonság | A jelszavakat az ASP.NET Core Identity sózott PBKDF2-hashként tárolja, a bemeneteket a frontend és a platform-service is ellenőrzi, az adatbázist csak paraméterezett lekérdezések érik el, és a gateway kívülről csak HTTPS- és WSS-kapcsolatot fogad. |
+| Használhatóság | A felület hat egyszerű oldalból áll, a tábla kiemeli a kiválasztott bábu szabályos lépéseit, és lépni kattintással és áthúzással is lehet. |
+| Megbízhatóság | Minden befejezett játszma az outboxon és a tartós soron keresztül legalább egyszer eljut az adatbázisba, a rendszer pedig egyetlen játszmát sem töröl, így felhasználónként az utolsó 100-nál többet is megőriz. |
+| Válaszidő | A platform-service aszinkron controllerekkel és lapozott, indexelt lekérdezésekkel dolgozik, egy oldal legfeljebb 100 játszmát tartalmaz, a gateway pedig közvetlenül továbbítja a kéréseket. |
+| Valós idejű késleltetés | Egy lépés egyetlen WebSocket-üzenet, amelyet a game-service a Redisbe írás után azonnal elküld az ellenfél minden kapcsolatára, a kliensnek nem kell lekérdeznie az állapotot. |
+| Skálázhatóság | A futó játszmák a Redisben vannak, a szolgáltatások egymástól függetlenül skálázhatók, és a becslés szerint 100 aktív játszmát egyetlen virtuális gép is kiszolgál. |
+| Platformfüggőség | A webes kliens csak szabványos webes technológiákat használ, böngészőspecifikus kód nélkül. |
+| Bővíthetőség | A szerződések minden játszmánál tartalmazzák a játékváltozatot és az időkontrollt, így egy új játékmód, például a Chess960, kompatibilis szerződésbővítéssel vezethető be, és csak a szabálykönyvtárnak és a motornak kell támogatnia. |
+| Hordozhatóság | Minden kiszolgáló komponens Docker-konténerben fut, a beállításait környezeti változókból kapja, és ugyanaz a Compose fájl fut a fejlesztői gépen és az éles virtuális gépen. |
 
 ### 2.13 Tesztelés
 
-A projekt automatizált tesztjei a szolgáltatások saját repóiban találhatók. A gyors, külső infrastruktúrát nem igénylő unit- és komponens-tesztek a belső logikát vizsgálják; az integrációs tesztek ott használnak valódi adatbázist, Redis-példányt vagy üzenetközvetítőt, ahol ezek viselkedése a szolgáltatás működésének része. A CI minden szolgáltatásnál futtatja a hozzá tartozó automatizált ellenőrzéseket és buildet. A következő bontás a jelenlegi teszteket, majd külön jelölve a továbbfejlesztési lehetőségeket mutatja be.
+A szolgáltatások automatizált tesztjei a saját repóikban vannak. A külső infrastruktúrát nem igénylő, gyors unit- és komponenstesztek a belső logikát vizsgálják, az integrációs tesztek pedig ott használnak valódi adatbázist, Redist vagy üzenetközvetítőt, ahol ezek viselkedése a szolgáltatás működésének része. A CI minden szolgáltatásnál lefuttatja a tesztjeit és a buildet. A tesztek a frontendben és a game-service-ben az `npm test`, az engine-service-ben a `python -m pytest tests -q`, a platform-service-ben a `dotnet test` paranccsal futnak.
 
 #### 2.13.1 Webes kliens (frontend)
 
-- **Unit- és komponens-tesztek:** Vitest, React Testing Library és jsdom segítségével ellenőrzik a kliensoldali logikát és a felületi komponenseket. A lefedett területek közé tartozik többek között a játékszabályok és az óra kezelése, a játékállapot és a kapcsolat állapota, a lobby-műveletek, az űrlapok szabályai, az útvonalvédelem, valamint a játék-, előzmény- és visszajátszásoldal. A böngészőben elérhető, de jsdomból hiányzó funkciókhoz a tesztkörnyezet helyettesítőket használ.
-- **API- és fake-tesztek:** a valódi HTTP-kliens, a Socket.IO-kliens és a hibakezelés külön teszteket kap. A fake Auth API, Games API és game socket tesztjei a kliens backend nélküli működését ellenőrzik. A `dev:fake` mód a böngészőben is elindítható, így a felület a szolgáltatások nélkül kipróbálható; a fake implementációk a szerződések példáihoz igazodnak.
-- **Jelenlegi korlát és továbbfejlesztés:** ezek a tesztek nem egy telepített teljes rendszert vagy valódi böngészőket automatizálnak. Későbbi lehetőség a Playwright-alapú, több böngésző-kontextust használó, végponttól végpontig tartó tesztelés; a Playwright jelenleg nincs beállítva.
-- **Kézi ellenőrzés:** a felhasználói folyamatokat a böngészőben, lehetőség szerint a fake módban és a gateway-en keresztül futó teljes rendszerrel is érdemes kipróbálni.
+A unit- és komponenstesztek a Vitesttel, a React Testing Libraryvel és a jsdommal ellenőrzik a kliensoldali logikát és a felület komponenseit, többek között a játékszabályok és az óra kezelését, a játszma és a kapcsolat állapotát, a lobby műveleteit, az űrlapok szabályait, az útvonalak védelmét, valamint a játszma, az előzmények és a visszajátszás oldalát. A böngészőben elérhető, de a jsdomból hiányzó funkciókat a tesztkörnyezet helyettesíti.
 
-#### 2.13.2 Platform-service
+A valódi HTTP-kliens, a Socket.IO-kliens és a hibakezelés külön teszteket kap. A szolgáltatások hamis megvalósításai, vagyis a fake Auth API, Games API és game socket a szerződések példáihoz igazodnak, és saját tesztjeik is vannak. A `dev:fake` mód ezekkel a böngészőben is elindítja a felületet a szolgáltatások nélkül. Végponttól végpontig tartó, valódi böngészőben futó tesztek még nincsenek.
 
-- **Unit-tesztek:** xUnit v3-mal vizsgálják a domain- és alkalmazási réteg üzleti logikáját, például a regisztrációt, bejelentkezést, munkameneteket, tokeneket, felhasználói szolgáltatásokat, játszmaelőzmény-feldolgozást és validátorokat. Kézzel készített fake repository-k és szolgáltatások, illetve szabályozható tesztóra segítségével a tesztek Docker nélkül futnak.
-- **Integrációs tesztek:** a teljes ASP.NET Core alkalmazást memóriában indítják `WebApplicationFactory` segítségével. Ellenőrzik a HTTP-végpontokat, a hitelesítést és cookie-kat, a JSON-konvenciókat, a hibák ProblemDetails-válaszokká alakítását, az API-dokumentumot, az adatbázis-műveleteket és a RabbitMQ-fogyasztót. A PostgreSQL-t és RabbitMQ-t Testcontainers indítja valódi konténerben, az adatbázisra a migrációk is lefutnak; a RabbitMQ-tesztek izolált virtuális hosttal és jogosultságokkal dolgoznak. Ezek futtatásához Docker szükséges.
-- **Kézi ellenőrzés:** ellenőrizhető a fejlesztői Scalar API-felület, a regisztráció/bejelentkezés/kijelentkezés, a munkamenet-frissítés és a játszmaelőzmények lekérése. A sikeres és hibás kéréseket, valamint a lejárt token és munkamenet eseteit is érdemes kipróbálni.
+#### 2.13.2 platform-service
 
-#### 2.13.3 Game-service
+A unit-tesztek az xUnit v3-mal a Domain és az Application réteg üzleti logikáját vizsgálják, például a regisztrációt, a bejelentkezést, a munkameneteket és a tokeneket, a játszmaelőzmények feldolgozását és a validátorokat. Kézzel írt fake repositoryk és szolgáltatások, valamint egy szabályozható tesztóra miatt Docker nélkül futnak.
 
-- **Unit-tesztek:** Vitesttel ellenőrzik a sakk-szabályokat, az órát, a konfigurációt, a motor-kliens viselkedését, az outbox publikálási logikáját, a játék- és Socket.IO gateway-műveleteket, valamint a hibás események nyugtázását. A külső komponensek egy részét a tesztek helyettesítik, így a szolgáltatás üzleti szabályai gyorsan vizsgálhatók.
-- **Redis-integrációs tesztek:** a RedisService tesztjei nem mockolt Redis-klienssel, hanem Testcontainers által indított valódi Redisben futnak. Ezzel az atomi Lua-szkriptek, a több kulcsot érintő állapotváltozások, a párosítás, az órák határideje és az outbox adattárolása is ellenőrizhető. Ezekhez Docker szükséges.
-- **Kézi ellenőrzés:** a frontenddel együtt kipróbálható a várólistába lépés és kilépés, két felhasználó párosítása, AI-játszma, szabálytalan és szabályos lépések, feladás, időtúllépés, újracsatlakozás, valamint az eredmény platform-service felé történő továbbítása.
+Az integrációs tesztek a teljes ASP.NET Core alkalmazást a memóriában indítják el a `WebApplicationFactory` segítségével. Ellenőrzik a HTTP-végpontokat, a hitelesítést és a cookie-kat, a JSON-konvenciókat, a hibák ProblemDetails-válasszá alakítását, az API leírását, az adatbázis-műveleteket és a RabbitMQ-fogyasztót. A PostgreSQL-t és a RabbitMQ-t a Testcontainers valódi konténerben indítja, az adatbázison a migrációk is lefutnak, a RabbitMQ-tesztek pedig saját virtuális hosttal és jogosultságokkal dolgoznak. Ezek futtatásához Docker kell.
 
-#### 2.13.4 Engine-service
+A végpontok kézzel a fejlesztői Scalar API-felületen is kipróbálhatók sikeres és hibás kérésekkel, lejárt tokennel és lejárt munkamenettel.
 
-- **Unit- és API-szerződés-tesztek:** pytesttel vizsgálják az egészségügyi végpontot, a bemeneti FEN és a variáns ellenőrzését, a végállás és hibás kérés kezelését, illetve a válasz szerkezetét. A motorfolyamat újraindítását vizsgáló teszt helyettesített folyamatot használ, így a hibakezelés és a korlátok külön is tesztelhetők.
-- **Valódi motorral végzett integrációs teszt:** a `test_engine_real.py` tényleges Stockfish-példányt indít, és ellenőrzi, hogy a kezdőállásra adott ajánlott lépés legális. Ez a teszt csak akkor futtatható, ha a Stockfish elérhető, és a `STOCKFISH_PATH` be van állítva; a CI telepíti a motort.
-- **Konténeres smoke teszt:** a CI felépíti és elindítja a Docker-képet, megvárja az egészséges állapotot, majd HTTP-kéréssel ellenőrzi, hogy a motor-végpont használható és szabályos lépést ad vissza.
-- **Kézi ellenőrzés:** különféle érvényes és érvénytelen FEN-állásokkal tesztelhető a végpont, valamint a motor hibás vagy nem elérhető állapotának kezelése.
+#### 2.13.3 game-service
 
-#### 2.13.5 Teljes rendszer és manuális tesztelés
+A unit-tesztek a Vitesttel ellenőrzik a sakkszabályokat, az órát, a beállításokat, a motor kliensét, az outbox küldési logikáját, a játszma és a Socket.IO-gateway műveleteit, valamint a hibás események nyugtázását. A külső komponensek egy részét a tesztek helyettesítik, így az üzleti szabályok gyorsan vizsgálhatók.
 
-Az `infra/scripts/smoke-test.mjs` a Docker Compose-szal elindított teljes rendszert a gateway-en keresztül vizsgálja. Többek között ellenőrzi, hogy betöltődik-e a webes kliens, működnek-e a tokenes védett útvonalak, elérhető-e a platform API, helyesek-e a WebSocket/gateway-hozzáférések, érvényesül-e a rate limit, illetve a RabbitMQ-n publikált befejezett játszma megjelenik-e a felhasználó előzményeiben. Ez rendszerintegrációs smoke teszt, nem helyettesíti a részletes unit- és integrációs teszteket.
+A `RedisService` tesztjei nem helyettesített klienssel, hanem a Testcontainers által indított valódi Redisben futnak. Így az atomi Lua-szkriptek, a több kulcsot érintő állapotváltozások, a párosítás, az órák határideje és az outbox tárolása is ellenőrizhető. Ezekhez Docker kell.
 
-A teljes rendszer manuális átvételekor legalább az alábbi forgatókönyvek javasoltak:
+#### 2.13.4 engine-service
 
-1. Regisztráció, bejelentkezés, oldalfrissítés utáni munkamenet-helyreállítás és kijelentkezés.
-2. Két külön böngészőben vagy privát munkamenetben belépő felhasználó párosítása, lépések küldése és a másik kliensen megjelenő frissítés ellenőrzése.
-3. AI elleni játék, beleértve azt az esetet is, amikor a motor kezd, továbbá több egymást követő lépés ellenőrzése.
-4. Matt, patt, döntetlen, feladás és időtúllépés ellenőrzése; annak vizsgálata, hogy a végeredmény mindkét kliensen és a játék előzményeiben is helyesen jelenik-e meg.
-5. Böngészőkapcsolat megszakítása és visszaállítása: aktív játszma folytatása, illetve a várakozóból való kikerülés, ha a felhasználó utolsó kapcsolata bontódik.
-6. Szolgáltatás- vagy adattároló-hiba esetén a felhasználónak adott visszajelzés, naplók és helyreállás ellenőrzése.
-7. A felület ellenőrzése a specifikációban megjelölt böngészőkben: Chrome, Firefox és Edge; eltérő méretű ablakokban és hibás/üres állapotoknál is.
+A unit- és API-tesztek a pytesttel vizsgálják a health végpontot, a kapott FEN és a játékváltozat ellenőrzését, a végállások és a hibás kérések kezelését, valamint a válasz szerkezetét. A motorfolyamat újraindítását egy helyettesített folyamattal tesztelik, így a hibakezelés és a korlátok külön is ellenőrizhetők.
 
-A kézi és böngészőautomatizálási tesztek eredményét, a tesztelt verziót és az esetleges hibákat érdemes a kiadás előtti ellenőrzőlistában rögzíteni. A kézi tesztelés nem váltja ki az automatizált regressziós teszteket.
+A `test_engine_real.py` valódi Stockfish-folyamatot indít, és ellenőrzi, hogy a kezdőállásra adott lépés szabályos. Ez a teszt csak akkor fut, ha a Stockfish elérhető, és a `STOCKFISH_PATH` be van állítva, a CI pedig telepíti is a motort. A CI ezen felül felépíti és elindítja a konténerképet, megvárja az egészséges állapotot, majd egy HTTP-kéréssel ellenőrzi, hogy a végpont szabályos lépést ad vissza.
 
-**A tesztfuttatás fő parancsai:** frontend: `npm test`; game-service: `npm test`; engine-service: `python -m pytest tests -q`; platform-service: `dotnet test`. A game-service Redis-tesztjei, valamint a platform-service integrációs tesztjei Docker-környezetet igényelnek.
+Kézzel különféle érvényes és érvénytelen állásokkal próbálható ki a végpont, valamint a motor hibás vagy elérhetetlen állapotának kezelése.
+
+#### 2.13.5 Teljes rendszer és kézi tesztelés
+
+Az infra repó `scripts/smoke-test.mjs` szkriptje a Docker Compose-zal elindított teljes rendszert a gatewayen keresztül vizsgálja. Ellenőrzi többek között, hogy betölt-e a webes kliens, működnek-e a tokenhez kötött útvonalak és a platform-service API-ja, megfelelő-e a WebSocket-útvonal hozzáférése, érvényesül-e a rate limit, és megjelenik-e a felhasználó előzményei között a RabbitMQ-ra küldött befejezett játszma. Ez a teszt a rendszer összeállítását ellenőrzi, és nem helyettesíti a szolgáltatások saját tesztjeit.
+
+A teljes rendszer kézi átvételéhez legalább az alábbi forgatókönyveket javasoljuk.
+
+- Regisztráció, bejelentkezés, a munkamenet megmaradása oldalfrissítés után, majd kijelentkezés.
+- Két felhasználó párosítása két külön böngészőben vagy privát ablakban, lépések küldése és megjelenésük a másik kliensen.
+- Játszma a gépi ellenfél ellen, azt az esetet is beleértve, amikor a gép kezd.
+- Matt, patt, döntetlen, feladás és időtúllépés, és a végeredmény megjelenése mindkét kliensen és az előzmények között.
+- A böngésző kapcsolatának megszakítása és visszaállítása, egy futó játszma folytatása és a várakozó felhasználó kikerülése a sorból.
+- Egy szolgáltatás vagy adattároló kiesése, a felhasználónak adott visszajelzés, a naplók és a helyreállás.
+- A felület Chrome-ban, Firefoxban és Edge-ben, különböző ablakméretekkel és üres vagy hibás állapotokkal.
+
+A kézi tesztek eredményét, a tesztelt verziót és a talált hibákat a kiadás előtti ellenőrzőlistában érdemes rögzíteni.
 
 <div style="page-break-after: always;"></div>
 
 ## 3. Telepítési leírás
-
-### 3.1 Helyi futtatás
 
 A rendszer helyben Docker Compose-zal fut. A rendszerkövetelmények a következők.
 
@@ -1871,8 +1692,6 @@ A rendszer helyben Docker Compose-zal fut. A rendszerkövetelmények a következ
 - Szabad 8443-as port a gatewaynek, és a fejlesztői beállítások miatt szabad 5432-es, 5672-es, 6379-es, 8000-es és 15672-es port.
 - A konténerek nyugalmi állapotban együtt kb. 650 MB memóriát használnak. A Docker Desktop Windowson 8 GB [38], macOS-en legalább 4 GB memóriát ír elő [39].
 - Kb. 2,3 GB szabad lemezterület a képeknek.
-
-A webes kliens a Google Chrome legfrissebb asztali verziójában teljes funkcionalitással, a Mozilla Firefox és a Microsoft Edge asztali változatában pedig kielégítően működik.
 
 Az öt repót egy üres mappába, egymás mellé kell klónozni, mert a fejlesztői Compose fájl a szomszédos mappákból építi a képeket. A repók letöltése és a dev ágra váltás:
 
@@ -1929,7 +1748,7 @@ A rendszer fő útjainak ellenőrzése a gatewayen keresztül:
 node scripts/smoke-test.mjs
 ```
 
-Ezután a rendszer a https://localhost:8443 címen érhető el. Regisztráció után a felhasználó játszmát indíthat az AI ellenfél ellen, vagy beléphet a párosítási sorba. Két felhasználó közötti játszmához a második felhasználónak egy másik böngészőben vagy egy privát ablakban kell bejelentkeznie, mert egy böngésző fülei ugyanazokat a cookie-kat használják. A befejezett játszma megjelenik az előzmények között, és lépésenként visszajátszható.
+Ezután a rendszer a https://localhost:8443 címen érhető el. Két felhasználó közötti játszmához a második felhasználónak egy másik böngészőben vagy egy privát ablakban kell bejelentkeznie, mert egy böngésző fülei ugyanazokat a cookie-kat használják.
 
 Egy szolgáltatás kiadott verziójának futtatásához az `.env` fájlban a szolgáltatás képcímkéjét a verziószámra kell állítani, ekkor a Compose a képet a GitHub Container Registryből tölti le.
 
@@ -1945,101 +1764,78 @@ Leállítás az adatok törlésével:
 docker compose down --volumes
 ```
 
-### 3.2 Telepítés Azure-ba
-
-Az éles környezet egyetlen Azure virtuális gépen fut.
-
-- **Virtuális gép specifikációja:**  
-  Egy költséghatékony, burstable teljesítményű `Standard_B2als_v2` méretű Azure Linux VM (2 vCPU AMD EPYC, 4 GiB fizikai memória + 4 GiB swap terület, 30 GB SSD tárhely, Ubuntu 24.04 LTS operációs rendszer). A géphez egy nyilvános IP-cím és a `chess7ed.swedencentral.cloudapp.azure.com` DNS címke tartozik.
-
-- **Konténeres futtatókörnyezet (Docker Compose):**  
-  A virtuális gépen a Docker Engine és a Docker Compose futtatja a teljes rendszert a `compose.yaml` fájlból, a GitHub Container Registryben kiadott 1.0.0-s képekkel. A konténerek ugyanazokon a különálló Docker-hálózatokon futnak, mint helyben.
-
-- **Belépési pont:**  
-  A hálózati biztonsági csoportban (NSG) a külvilág felé kizárólag az adminisztrációs SSH (port 22) és a HTTPS (port 443) engedélyezett. A 443-as porton az Envoy fogadja a HTTPS- és WSS-forgalmat, így kívülről csak a gatewayen keresztül érhető el a rendszer.
-
 <div style="page-break-after: always;"></div>
 
 ## 4. A program készítése során felhasznált eszközök
 
-- **React, React DOM, TypeScript, Vite és React Router**  \
-  Felhasználás: a böngészőben futó kliens felületének és útvonalainak megvalósítása, fejlesztése és buildelése.
-- **Chakra UI, Emotion, TanStack Query, Zustand, react-chessboard, chess.js és Socket.IO Client** \
-  Felhasználás: a felhasználói felület és a sakktábla megjelenítése, a szerveradatok és kliensállapot kezelése, a sakk szabályainak kliensoldali támogatása, valamint a game-service-szel való valós idejű kommunikáció.
-- **.NET 10, ASP.NET Core és ASP.NET Core Identity**  \
-  Felhasználás: a platform-service HTTP API-jának és felhasználói fiókkezelésének megvalósítása.
-- **Entity Framework Core, Npgsql, FluentValidation, JSON Web Token (JWT) és Scalar**  \
-  Felhasználás: adatbázis-hozzáférés és migrációk, kérésvalidáció, tokenkezelés, valamint a fejlesztői API-dokumentáció és kipróbálható API-felület biztosítása.
-- **Node.js, TypeScript, NestJS, NestJS Config, Express-adapter, Socket.IO, RxJS és reflect-metadata**  \
-  Felhasználás: a game-service futtatása és konfigurálása, moduláris felépítése, valamint a játékosok valós idejű eseményeinek kezelése.
-- **node-redis (`@redis/client`), Lua, `amqplib` és chess.js**  \
-  Felhasználás: az aktív játszmák Redis-állapotának kezelése és atomi Lua-szkriptek futtatása, a RabbitMQ-val történő eseményközvetítés és a sakk szabályainak ellenőrzése.
-- **Python, FastAPI, Uvicorn, python-chess és Stockfish**  \
-  Felhasználás: az engine-service HTTP API-ja, a sakkállások kezelése és a számítógépes ellenfél lépéseinek kiszámítása.
-- **PostgreSQL, Redis és RabbitMQ**  \
-  Felhasználás: a felhasználói és játszmaelőzmény-adatok tartós tárolása, az aktív játszmák állapotának kezelése, valamint a szolgáltatások közötti aszinkron eseményközvetítés.
-- **Envoy és nginx**  \
-  Felhasználás: az Envoy a bejövő forgalom továbbítására és gateway-feladatokra, az nginx a frontend statikus fájljainak kiszolgálására szolgál.
-- **Docker, Docker Compose és Docker Buildx**  
-  Felhasználás: a szolgáltatások és adattárolók konténerizálása, a helyi rendszer összehangolt futtatása, valamint több processzor-architektúrára készülő képek buildelése.
-- **OpenSSL**  
-  Felhasználás: a helyi fejlesztői HTTPS-kapcsolathoz szükséges tanúsítványok előállítása egy konténerben.
-- **HTTP, WebSocket, AMQP és TLS**  \
-  Felhasználás: a szolgáltatások szinkron HTTP-kommunikációja, a valós idejű játékmenet, az üzenetközvetítő elérése és a gateway titkosított elérése.
-- **OpenAPI, AsyncAPI és Redocly CLI**  \
-  Felhasználás: a HTTP- és eseményalapú szolgáltatási szerződések leírása és lintelése.
-- **Mermaid és Markdown**  \
-  Felhasználás: a rendszer- és állapotdiagramok, illetve a műszaki dokumentáció elkészítése.
-- **Vitest, React Testing Library, Testing Library DOM, jest-dom, user-event, jsdom, pytest, HTTPX és xUnit v3**  \
-  Felhasználás: a frontend, a game-service, az engine-service és a platform-service automatizált egység-, komponens- és integrációs tesztelése.
-- **Testcontainers és Microsoft Testing Platform** \
-  Felhasználás: tesztekhez szükséges Redis-, PostgreSQL- és RabbitMQ-példányok konténeres indítása, illetve a .NET-tesztek futtatása.
-- **ESLint, Prettier, TypeScript compiler, .NET SDK, EF Core CLI, pip és npm** \
-  Felhasználás: statikus kódellenőrzés, formázás, fordítás/buildelés, adatbázis-migrációk kezelése és függőségek telepítése.
-- **GitHub Actions és GitHub Container Registry (GHCR)**  
-  Felhasználás: a repók CI-folyamatainak futtatása, valamint a konténerképek buildelése és közzététele.
-- **Git és GitHub** \
-  Felhasználás: forráskód-verziókezelés, a különálló repók együttműködésének, a pull requesteknek és a CI-folyamatoknak a támogatása.
-- **Visual Studio és Visual Studio Code**  \
-  Felhasználás: a .NET-es platform-service, a többi szolgáltatás és a dokumentáció fejlesztése, szerkesztése és tesztelése.
-- **Notepad és Notepad++**  \
-  Felhasználás: egyszerű szöveges fájlok, jegyzetek és konfigurációk megtekintése, illetve szerkesztése.
-- **Microsoft Word és Adobe Acrobat (PDF)**  \
-  Felhasználás: dokumentumok szerkesztése, illetve PDF-formátumú anyagok megtekintése és kezelése.
-- **Google Chrome és Brave**  \
-  Felhasználás: a webes kliens és a helyben futó rendszer elérése, valamint a felület böngészőben történő ellenőrzése.
-- **GitHub Copilot, Microsoft Copilot, Claude és Gemini** \
-  Felhasználás: a fejlesztési és dokumentációs munka támogatása; az előállított kód és szöveg helyességét a fejlesztők ellenőrzik.
-- **Microsoft Azure** \
-  Felhasználás: az éles környezet virtuális gépének és hálózatának futtatása.
+| Eszköz | Felhasználás |
+|---|---|
+| TypeScript | a frontend és a game-service nyelve |
+| chess.js | a sakk szabályai a kliensen és a game-service-ben |
+| React, React DOM, React Router és Vite | a kliens felülete, útvonalai és buildelése |
+| Chakra UI és Emotion | a felület komponensei és a színtémák |
+| TanStack Query és Zustand | a szerveradatok és az élő játszma állapota a kliensen |
+| react-chessboard | a sakktábla megjelenítése |
+| Socket.IO és Socket.IO Client | a valós idejű kapcsolat a kliens és a game-service között |
+| Node.js, NestJS, NestJS Config, Express-adapter, RxJS és reflect-metadata | a game-service futtatása, felépítése és konfigurálása |
+| node-redis és Lua | a futó játszmák kezelése a Redisben és az atomi szkriptek |
+| amqplib | a befejezett játszmák küldése a RabbitMQ-ba |
+| .NET 10, ASP.NET Core és ASP.NET Core Identity | a platform-service HTTP API-ja és a fiókkezelés |
+| Entity Framework Core és Npgsql | az adatbázis elérése és a migrációk |
+| FluentValidation | a kérések validálása |
+| Microsoft.IdentityModel.JsonWebTokens | az access tokenek aláírása |
+| RabbitMQ.Client | a befejezett játszmák fogadása |
+| Scalar | a kipróbálható API-leírás fejlesztői módban |
+| Python, FastAPI, Uvicorn, Pydantic és python-chess | az engine-service HTTP API-ja és az állások kezelése |
+| Stockfish | a gépi ellenfél lépéseinek kiszámítása |
+| PostgreSQL, Redis és RabbitMQ | a tartós adatok, a futó játszmák és az üzenetközvetítés |
+| Envoy és nginx | az API gateway és a frontend statikus fájljainak kiszolgálása |
+| Docker, Docker Compose és Docker Buildx | a konténerek, a helyi rendszer futtatása és a több processzor-architektúrára készülő képek |
+| OpenSSL | a helyi fejlesztői tanúsítványok előállítása |
+| OpenAPI, AsyncAPI és Redocly CLI | a szolgáltatások közötti szerződések leírása és ellenőrzése |
+| Vitest, React Testing Library, Testing Library DOM, jest-dom, user-event és jsdom | a frontend és a game-service tesztjei |
+| pytest és HTTPX | az engine-service tesztjei |
+| xUnit v3 és Microsoft Testing Platform | a platform-service tesztjei |
+| Testcontainers | a tesztekhez szükséges Redis, PostgreSQL és RabbitMQ konténerben |
+| ESLint, Prettier, .NET SDK, EF Core CLI, pip és npm | a statikus kódellenőrzés, a formázás, a fordítás, a migrációk és a függőségek kezelése |
+| GitHub Actions és GitHub Container Registry | a CI-folyamatok, valamint a konténerképek építése és közzététele |
+| Git és GitHub | a verziókezelés, a pull requestek és a csapatmunka |
+| Visual Studio és Visual Studio Code | a fejlesztés és a dokumentáció szerkesztése |
+| Notepad és Notepad++ | a szöveges fájlok és konfigurációk gyors szerkesztése |
+| Mermaid és Markdown | a dokumentáció és az ábrái |
+| Microsoft Word és Adobe Acrobat | a dokumentumok szerkesztése és a PDF-ek kezelése |
+| Google Chrome és Brave | a felület kipróbálása böngészőben |
+| GitHub Copilot, Microsoft Copilot, Claude és Gemini | a fejlesztés és a dokumentáció támogatása, a kódot és a szöveget a fejlesztők ellenőrizték |
+| Microsoft Azure | az éles környezet virtuális gépe és hálózata |
 
 <div style="page-break-after: always;"></div>
 
 ## 5. Összefoglalás
 
-A feladatkiírás minden alapfunkcióját megvalósítottuk, vagyis a felhasználók kezelését, az élő játszmát két játékos között a szabályok betartatásával, a korábbi játszmák visszajátszását és a gépi ellenfelet. Az extra funkciók közül a sáncolás, a gyalogátváltoztatás és a sakkóra készült el.
+A feladatkiírás minden alapfunkcióját megvalósítottuk, vagyis a felhasználók kezelését, az élő játszmát két játékos között a szabályok betartatásával, a korábbi játszmák visszajátszását és a gépi ellenfelet. Az extra funkciók közül a sáncolás, a gyalogátváltoztatás, a sakkóra és a sakktábla két színtémája készült el.
 
 Mindannyiunknak ez volt az első projektje mikroszolgáltatás-architektúrával. A legnehezebb az eleje volt, amikor a nulláról kellett elindulni, és össze kellett gyűjteni a szükséges technológiákat, megtervezni az architektúrát. Miután ezeket eldöntöttük, a fejlesztés már jóval könnyebben haladt.
 
-A mikroszolgáltatások miatt a feladatokat könnyű volt szétosztani, mert mindenki a saját, általa választott szolgáltatásán dolgozhatott. A szolgáltatások közötti szerződéseket még a fejlesztés előtt megírtuk, ami jelentősen megkönnyítette a párhuzamos munkát. Az alapos tervezés, annak dokumentációja és a szerződések elkészítése kifizetődőnek bizonyult, mert az alkalmazás már az első összeállításkor is gördülékenyen működött. Docker Compose-zal bárki egyetlen paranccsal elindíthatta a teljes rendszert. 
+A mikroszolgáltatások miatt a feladatokat könnyű volt szétosztani, mert mindenki a saját, általa választott szolgáltatásán dolgozhatott. A szolgáltatások közötti szerződéseket még a fejlesztés előtt megírtuk, ami jelentősen megkönnyítette a párhuzamos munkát. Az alapos tervezés, annak dokumentációja és a szerződések elkészítése kifizetődőnek bizonyult, mert az alkalmazás már az első összeállításkor is gördülékenyen működött. Docker Compose-zal bárki egyetlen paranccsal elindíthatta a teljes rendszert.
 
-Egy monolitikus alkalmazáshoz képest a mikroszolgáltatás architektúra több fejlesztési erőfeszítést is igényelt, külön kellett gondoskodni az API gatewayről, az üzenetközvetítőről, a hitelesítésről és több adattárolóról. Egy ilyen rendszer tervezése és elkészítése, továbbá a valós idejű és elosztott működés implementálása is értékes tapasztalat volt.
+Egy monolitikus alkalmazáshoz képest a mikroszolgáltatás-architektúra több fejlesztési erőfeszítést is igényelt, külön kellett gondoskodni az API gatewayről, az üzenetközvetítőről, a hitelesítésről és több adattárolóról. Egy ilyen rendszer tervezése és elkészítése, továbbá a valós idejű és elosztott működés implementálása is értékes tapasztalat volt.
 
-A tervezéskor az is célunk volt, hogy az elkészült rendszer könnyen bővíthető legyen. Ez szintén teljesül, így a jövő beli lehetséges fejlesztéseket könnyen, egy új szolgáltatás készítésével tudom az alklalmazáshoz adni, ami nem igényel különösebb módosításokat a kész komponenseken.
+A tervezéskor az is célunk volt, hogy a rendszer könnyen bővíthető legyen. Ez is teljesült, a jövőbeli fejlesztések nagy része egy új szolgáltatással vagy a szerződések kompatibilis bővítésével, a kész komponensek jelentős módosítása nélkül adható az alkalmazáshoz.
 
 <div style="page-break-after: always;"></div>
 
 ## 6. Továbbfejlesztési lehetőségek
 
-- **Szűrés a játszmaelőzményekben:** ellenfélre, eredményre, játékmódra és időszakra. A `GET /api/games` ehhez új, opcionális paramétereket kapna.
-- **Élő közvetítés:** egy megosztható linken bárki nézhetné a játszmát.
-- **Élő-pontszám [40] és ehhez igazodó párosítás:** a pontszámot egy új fogyasztó számolná a `game.finished.v1` eseményekből, a game-service módosítása nélkül.
-- **Barátok és kihívás:** keresés név alapján, barátlista a platform-service-ben, és egy barát közvetlen kihívása a game-service új Socket.IO-eseményeivel.
-- **Új játékmódok:** például Chess960. A szerződések már tartalmazzák a játékváltozatot és az időkontrollt, a szabálykönyvtárnak és a motornak kell támogatnia az új módot.
-- **Aszinkron játszmák:** napok egy lépésre, egyszerre több játszma. A játszmák tartós adatbázisba kerülnének, a játékost pedig értesíteni lehetne a lépéséről.
-- **Központi naplózás és monitorozás:** a szolgáltatások a konténerek standard kimenetére naplóznak, központi naplógyűjtés és monitorozás nincs. A naplók egy helyre gyűjtése, a metrikák és a riasztások, például az Azure Monitorral, gyorsítanák a hibák felderítését.
+A rendszert több irányban is tovább lehet fejleszteni.
 
-A bővítéseket segíti, hogy a szerződések kompatibilisen bővíthetők, a befejezett játszmák eseményére új fogyasztó építhető, a szolgáltatások pedig egymástól függetlenül fejleszthetők.
+- A **játszmaelőzmények szűrése** ellenfélre, eredményre, játékmódra és időszakra. A `GET /api/games` ehhez új, opcionális paramétereket kapna.
+- Az **élő közvetítés**, amelyben egy megosztható linken bárki nézhetné a játszmát.
+- Az **Élő-pontszám** [40] és az ahhoz igazodó párosítás. A pontszámot egy új fogyasztó számolhatná a `game.finished.v1` eseményekből, a game-service módosítása nélkül.
+- A **barátok és a kihívás**, vagyis keresés név alapján, barátlista a platform-service-ben és egy barát közvetlen kihívása a game-service új Socket.IO-eseményeivel.
+- **Új játékmódok**, például a Chess960.
+- Az **aszinkron játszmák**, amelyekben napok jutnak egy lépésre, és egy felhasználónak egyszerre több játszmája is lehet. A játszmák tartós adatbázisba kerülnének, a játékost pedig értesíteni lehetne a lépéséről.
+- A **központi naplózás és monitorozás**. A szolgáltatások most a konténerek standard kimenetére naplóznak, a naplók egy helyre gyűjtése, a metrikák és a riasztások, például az Azure Monitorral, gyorsítanák a hibák felderítését.
+- A **végponttól végpontig tartó tesztek** Playwrighttal, Chrome-ban, Firefoxban és Edge-ben.
 
 <div style="page-break-after: always;"></div>
 
@@ -2048,56 +1844,56 @@ A bővítéseket segíti, hogy a szerződések kompatibilisen bővíthetők, a b
 [1] A C4 modell honlapja\
 <https://c4model.com/>
 
-[2] A React honlapja\
+[2] The Twelve-Factor App, a build, a kiadás és a futtatás szétválasztása\
+<https://www.12factor.net/build-release-run>
+
+[3] Microsoft Azure Architecture Center, a gateway offloading minta\
+<https://learn.microsoft.com/azure/architecture/patterns/gateway-offloading>
+
+[4] Az Envoy jwt_authn szűrőjének dokumentációja\
+<https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter>
+
+[5] Az Envoy local rate limit szűrőjének dokumentációja\
+<https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter>
+
+[6] A Supabase Auth rate limitjei\
+<https://supabase.com/docs/guides/auth/rate-limits>
+
+[7] A React honlapja\
 <https://react.dev/>
-
-[3] A NestJS dokumentációja, WebSocket gatewayek\
-<https://docs.nestjs.com/websockets/gateways>
-
-[4] A chess.js könyvtár\
-<https://github.com/jhlywa/chess.js>
-
-[5] A python-chess könyvtár dokumentációja\
-<https://python-chess.readthedocs.io/>
-
-[6] A Stockfish sakkmotor honlapja\
-<https://stockfishchess.org/>
-
-[7] A FastAPI dokumentációja\
-<https://fastapi.tiangolo.com/>
 
 [8] Az ASP.NET Core dokumentációja\
 <https://learn.microsoft.com/aspnet/core/>
 
-[9] The Twelve-Factor App, a build, a kiadás és a futtatás szétválasztása\
-<https://www.12factor.net/build-release-run>
-
-[10] Microsoft Azure Architecture Center, a gateway offloading minta\
-<https://learn.microsoft.com/azure/architecture/patterns/gateway-offloading>
-
-[11] Az Envoy jwt_authn szűrőjének dokumentációja\
-<https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/jwt_authn_filter>
-
-[12] Az Envoy local rate limit szűrőjének dokumentációja\
-<https://www.envoyproxy.io/docs/envoy/latest/configuration/http/http_filters/local_rate_limit_filter>
-
-[13] A Supabase Auth rate limitjei\
-<https://supabase.com/docs/guides/auth/rate-limits>
-
-[14] Az ASP.NET Core Identity beállításai\
+[9] Az ASP.NET Core Identity beállításai\
 <https://learn.microsoft.com/aspnet/core/security/authentication/identity-configuration?view=aspnetcore-10.0>
 
-[15] dotnet/dotnet-docker 4300-as issue, health check a shell nélküli képekben\
+[10] dotnet/dotnet-docker 4300-as issue, health check a shell nélküli képekben\
 <https://github.com/dotnet/dotnet-docker/issues/4300>
 
-[16] Robert C. Martin, The Clean Architecture\
+[11] Robert C. Martin, The Clean Architecture\
 <https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html>
 
-[17] A FluentValidation dokumentációja\
+[12] A FluentValidation dokumentációja\
 <https://docs.fluentvalidation.net/>
 
-[18] RFC 9457, Problem Details for HTTP APIs\
+[13] RFC 9457, Problem Details for HTTP APIs\
 <https://www.rfc-editor.org/rfc/rfc9457>
+
+[14] A NestJS dokumentációja, WebSocket gatewayek\
+<https://docs.nestjs.com/websockets/gateways>
+
+[15] A chess.js könyvtár\
+<https://github.com/jhlywa/chess.js>
+
+[16] A FastAPI dokumentációja\
+<https://fastapi.tiangolo.com/>
+
+[17] A python-chess könyvtár dokumentációja\
+<https://python-chess.readthedocs.io/>
+
+[18] A Stockfish sakkmotor honlapja\
+<https://stockfishchess.org/>
 
 [19] microservices.io, a database per service minta\
 <https://microservices.io/patterns/data/database-per-service>
@@ -2138,23 +1934,23 @@ A bővítéseket segíti, hogy a szerződések kompatibilisen bővíthetők, a b
 [31] A Socket.IO dokumentációja, események nyugtázással\
 <https://socket.io/docs/v4/emitting-events/#acknowledgements>
 
-[32] Hálózatok a Docker Compose-ban\
-<https://docs.docker.com/compose/how-tos/networking/>
-
-[33] A Compose fájl referenciája, a szolgáltatások beállításai\
-<https://docs.docker.com/reference/compose-file/services/>
-
-[34] microservices.io, a transactional outbox minta\
+[32] microservices.io, a transactional outbox minta\
 <https://microservices.io/patterns/data/transactional-outbox>
 
-[35] RFC 9562, Universally Unique IDentifiers\
+[33] RFC 9562, Universally Unique IDentifiers\
 <https://www.rfc-editor.org/rfc/rfc9562>
 
-[36] Az EF Core 8 újdonságai, értékobjektumok komplex típusokkal\
+[34] Az EF Core 8 újdonságai, értékobjektumok komplex típusokkal\
 <https://learn.microsoft.com/ef/core/what-is-new/ef-core-8.0/whatsnew#value-objects-using-complex-types>
 
-[37] PostgreSQL 18, több index kombinálása\
+[35] PostgreSQL 18, több index kombinálása\
 <https://www.postgresql.org/docs/18/indexes-bitmap-scans.html>
+
+[36] Hálózatok a Docker Compose-ban\
+<https://docs.docker.com/compose/how-tos/networking/>
+
+[37] A Compose fájl referenciája, a szolgáltatások beállításai\
+<https://docs.docker.com/reference/compose-file/services/>
 
 [38] A Docker Desktop telepítése Windowsra\
 <https://docs.docker.com/desktop/setup/install/windows-install/>
